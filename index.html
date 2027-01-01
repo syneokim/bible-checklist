@@ -240,8 +240,11 @@ body.reading{overflow:hidden}
 .db-tog:hover{color:var(--olive)}
 .db-tog:focus-visible{outline:2px solid var(--olive);outline-offset:2px;border-radius:8px}
 .db-now{font-weight:500;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.db-chev{flex:none;color:var(--muted);font-size:11px;transition:transform .15s}
-.db-tog[aria-expanded="false"] .db-chev{transform:rotate(-90deg)}
+.db-tog>span:first-child{flex:none;white-space:nowrap}
+.db-state{flex:none;margin-left:auto;font-size:11.5px;font-weight:600;color:var(--olive);background:var(--olive-soft);border-radius:999px;padding:3px 8px;line-height:1.15;white-space:nowrap}
+.db-state:empty{display:none}
+.db-chev{flex:none;color:var(--olive);font-size:13px;line-height:1;transition:transform .15s}
+.db-tog[aria-expanded="true"] .db-chev{transform:rotate(180deg)}
 .db-ext{flex:none;font-size:12px;font-weight:600;color:var(--olive);text-decoration:none;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:var(--bg);white-space:nowrap;line-height:1.2}
 .db-ext:hover{border-color:var(--olive)}
 .db-player{display:flex;justify-content:center;padding:2px 10px 10px}
@@ -425,7 +428,7 @@ header.top.compact{top:calc(env(safe-area-inset-top,0px) - var(--collapse,60px))
         <button type="button" class="btn" onclick="switchTab('nt')">신약 통독 시작하기 →</button>
       </div>
     </div>
-    <p class="g-contact">버전 V1.6 · 최종 업데이트 2027.01.01<br>문의 사항: <a href="mailto:delight97@gmail.com">delight97@gmail.com</a></p>
+    <p class="g-contact">버전 V1.6.1 · 최종 업데이트 2027.01.01<br>문의 사항: <a href="mailto:delight97@gmail.com">delight97@gmail.com</a></p>
   </section>
 
   <div id="toast" role="status" hidden></div>
@@ -445,8 +448,8 @@ header.top.compact{top:calc(env(safe-area-inset-top,0px) - var(--collapse,60px))
     </div>
     <div class="db" id="dbBox">
       <div class="db-bar">
-        <button type="button" class="db-tog" id="dbToggle" aria-expanded="true" aria-controls="dbPlayer">
-          <span>🎧 드라마 바이블 듣기</span><span class="db-now" id="dbNow"></span><span class="db-chev" aria-hidden="true">▾</span>
+        <button type="button" class="db-tog" id="dbToggle" aria-expanded="false" aria-controls="dbPlayer">
+          <span>🎧 드라마 바이블 듣기</span><span class="db-now" id="dbNow"></span><span class="db-state" id="dbState" aria-hidden="true">열기</span><span class="db-chev" id="dbChev" aria-hidden="true">▾</span>
         </button>
         <a class="db-ext" id="dbExt" href="#" target="_blank" rel="noopener">새 창 ↗</a>
       </div>
@@ -1838,42 +1841,41 @@ const DB={
 };
 const DB_CH="https://www.youtube.com/channel/UCISl2wEDnzYeg-k_kElfN4Q";
 const DB_CODE={};for(const k in BOOKS)DB_CODE[BOOKS[k]]=k;
-let dbOpen=true,dbUrl="";
+let dbOpen=false,dbUrl="";
+function dbRender(){
+  const on=dbOpen&&!!dbUrl;
+  VW("dbPlayer").hidden=!on;
+  if(on){
+    if(VW("dbFrame").dataset.url!==dbUrl){VW("dbFrame").dataset.url=dbUrl;VW("dbFrame").src=dbUrl;}
+  }else{
+    VW("dbFrame").src="about:blank";VW("dbFrame").dataset.url="";
+  }
+  VW("dbToggle").setAttribute("aria-expanded",on?"true":"false");
+  VW("dbChev").style.visibility=dbUrl?"":"hidden";
+  VW("dbState").textContent=dbUrl?(on?"접기":"열기"):"";
+}
 function dbSet(){
   const m=vwPages[vwI]&&String(vwPages[vwI].u||"").match(/book=([a-z0-9]+).*?chap=(\d+)/);
   const bk=m&&DB_CODE[m[1]], ch=m?+m[2]:0, d=bk&&DB[bk], vid=d&&d.v[ch-1];
   if(vid){
     const label=FULL[bk]+" "+ch+(bk==="시"?"편":"장");
     dbUrl="https://www.youtube-nocookie.com/embed/"+vid+"?list="+d.pl+"&rel=0";
-    VW("dbNow").textContent=label;
+    VW("dbNow").textContent="· "+label;
     VW("dbExt").href=VW("vwListen").href="https://www.youtube.com/watch?v="+vid+"&list="+d.pl;
     VW("dbExt").textContent="새 창 ↗";
     VW("dbFrame").title="드라마 바이블 · "+label;
   }else{
     const q=bk&&m?FULL[bk]+" "+m[2]+(bk==="시"?"편":"장"):"";
-    dbUrl="";VW("dbNow").textContent=q;
+    dbUrl="";VW("dbNow").textContent=q?"· "+q:"";
     VW("dbExt").href=VW("vwListen").href=DB_CH+"/search?query="+encodeURIComponent(q||"드라마바이블");
     VW("dbExt").textContent="공식 채널에서 찾기 ↗";
   }
-  if(dbUrl&&dbOpen){
-    VW("dbPlayer").hidden=false;
-    if(VW("dbFrame").dataset.url!==dbUrl){VW("dbFrame").dataset.url=dbUrl;VW("dbFrame").src=dbUrl;}
-  }else{
-    VW("dbPlayer").hidden=true;
-    VW("dbFrame").src="about:blank";VW("dbFrame").dataset.url="";
-  }
-  VW("dbToggle").setAttribute("aria-expanded",dbOpen?"true":"false");
+  dbRender();
 }
 VW("dbToggle").onclick=()=>{
+  if(!dbUrl)return;
   dbOpen=!dbOpen;
-  VW("dbToggle").setAttribute("aria-expanded",dbOpen?"true":"false");
-  if(dbOpen&&dbUrl){
-    VW("dbPlayer").hidden=false;
-    VW("dbFrame").dataset.url=dbUrl;VW("dbFrame").src=dbUrl;
-  }else{
-    VW("dbPlayer").hidden=true;
-    VW("dbFrame").src="about:blank";VW("dbFrame").dataset.url="";
-  }
+  dbRender();
 };
 function listenUrl(r,k){
   const m=r.t.match(BK_RE);if(!m)return "";
@@ -1898,9 +1900,10 @@ function vwOpen(r,k,fromReader){
   VW("vwRef").textContent=(r.par?"병행 · ":"")+r.t+" · "+(VERS[prefs.ver]||"새번역");
   VW("vwRange").innerHTML=ri?`${esc(ri.from)}부터 <b>${esc(ri.to)}까지</b>`:"";
   VW("vwDone").textContent=st.done[r.id]?"✓ 읽음":"다 읽음";
+  dbOpen=false;
   VW("viewer").hidden=false;document.body.classList.add("reading");vwSetMode();
 }
-function vwClose(){VW("viewer").hidden=true;VW("vwFrame").src="about:blank";VW("dbFrame").src="about:blank";VW("dbFrame").dataset.url="";if(RD("reader").hidden)document.body.classList.remove("reading");refresh();}
+function vwClose(){dbOpen=false;VW("viewer").hidden=true;VW("vwFrame").src="about:blank";VW("dbFrame").src="about:blank";VW("dbFrame").dataset.url="";if(RD("reader").hidden)document.body.classList.remove("reading");refresh();}
 VW("vwClose").onclick=vwClose;
 
 VW("vwDone").onclick=()=>{
