@@ -1,0 +1,1851 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>“어, 성경” 통독 체크표</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EDF0EA; --paper:#F8FAF6; --ink:#1E2A2C; --muted:#6B776F; --line:#D3DACF;
+  --olive:#4F6E2E; --olive-soft:#DCE6CF; --par:#7C8A80; --done-ink:#F4F8EE;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#151B1A; --paper:#1D2523; --ink:#E4EADF; --muted:#94A095; --line:#2F3A36;
+    --olive:#93B566; --olive-soft:#2B3824; --par:#8C9A90; --done-ink:#15200D;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#151B1A; --paper:#1D2523; --ink:#E4EADF; --muted:#94A095; --line:#2F3A36;
+  --olive:#93B566; --olive-soft:#2B3824; --par:#8C9A90; --done-ink:#15200D;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + var(--sp,115px))}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"IBM Plex Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  font-size:15px;line-height:1.5;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 80px}
+
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);
+  border-bottom:1px solid var(--line);padding:12px 0 0}
+.top-inner{max-width:760px;margin:0 auto;padding:0 16px 10px;display:flex;align-items:center;gap:14px}
+h1{font-family:"Gowun Batang",serif;font-weight:700;font-size:20px;margin:0;letter-spacing:-.01em;flex:1;min-width:0;line-height:1.25}
+h1 small{display:block;font-family:"IBM Plex Sans KR",sans-serif;font-size:12px;font-weight:500;color:var(--olive);margin-bottom:2px}
+.meter{display:flex;flex-direction:column;align-items:flex-end;gap:4px;min-width:120px}
+.meter b{font-family:"Gowun Batang",serif;font-size:20px;line-height:1}
+.meter small{color:var(--muted);font-size:12px}
+.bar{height:4px;background:var(--line);border-radius:2px;overflow:hidden;width:100%}
+.bar i{display:block;height:100%;background:var(--olive);width:0;transition:width .3s}
+
+/* 상단 메인 탭 (구약 / 신약 / 사용법·안내) */
+.tabs{max-width:760px;margin:0 auto;padding:0 16px;display:flex;gap:6px}
+.tab{flex:1;font:inherit;font-size:14.5px;font-weight:600;padding:10px 8px;border:1px solid transparent;border-bottom:none;
+  background:transparent;color:var(--muted);border-radius:12px 12px 0 0;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:all .15s}
+.tab:hover{color:var(--ink)}
+.tab.active{background:var(--paper);color:var(--olive);border-color:var(--line);box-shadow:0 2px 0 var(--paper)}
+.tab .badge{font-size:11px;font-weight:600;padding:2px 6px;border-radius:999px;background:var(--line);color:var(--ink)}
+.tab.active .badge{background:var(--olive-soft);color:var(--olive)}
+.tab:focus-visible{outline:2px solid var(--olive);outline-offset:-2px}
+
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px;align-items:center}
+.btn{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--paper);color:var(--ink);
+  padding:8px 13px;border-radius:999px;cursor:pointer}
+.btn.primary{background:var(--olive);border-color:var(--olive);color:var(--done-ink);font-weight:600}
+.btn:focus-visible,.ref:focus-visible,summary:focus-visible{outline:2px solid var(--olive);outline-offset:2px}
+.sync{font-size:12px;color:var(--muted);margin-left:auto}
+.hint{color:var(--muted);font-size:13px;margin:4px 0 14px}
+
+details.week{background:var(--paper);border:1px solid var(--line);border-radius:14px;margin:12px 0;overflow:hidden}
+details.week>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:14px;padding:14px 16px}
+details.week>summary::-webkit-details-marker{display:none}
+.wk{font-family:"Gowun Batang",serif;font-size:26px;font-weight:700;line-height:1;min-width:58px}
+.wk span{font-size:15px;margin-left:1px}
+.wsum{flex:1;min-width:0}
+.wsum .themes{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wsum .bar{margin-top:6px}
+.wcount{font-size:13px;color:var(--muted);white-space:nowrap}
+.week.complete .wk{color:var(--olive)}
+.chev{width:10px;height:10px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .2s;margin-right:4px}
+details[open]>summary .chev{transform:rotate(-135deg)}
+
+.sec{border-top:1px solid var(--line);padding:12px 16px 14px}
+.sec h3{font-family:"Gowun Batang",serif;font-size:15px;font-weight:700;margin:0 0 8px;display:flex;gap:8px;align-items:baseline}
+.sec h3 small{font-family:"IBM Plex Sans KR",sans-serif;font-weight:400;font-size:12px;color:var(--muted)}
+.secall{margin-left:auto;font:inherit;font-size:12px;font-weight:500;cursor:pointer;color:var(--olive);
+  background:transparent;border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-family:"IBM Plex Sans KR",sans-serif}
+.secall:hover{border-color:var(--olive)}
+.secall:focus-visible{outline:2px solid var(--olive);outline-offset:2px}
+.secall.armed,.btn.armed{background:#B4432F;border-color:#B4432F;color:#fff}
+.verbar{display:flex;align-items:center;gap:6px;margin:16px 0 0;padding:4px;background:var(--paper);border:1px solid var(--line);border-radius:999px;width:fit-content}
+.verbar span{font-size:13px;color:var(--muted);padding:0 8px 0 10px}
+.vbtn{font:inherit;font-size:14px;border:0;background:transparent;color:var(--ink);padding:7px 14px;border-radius:999px;cursor:pointer}
+.vbtn.on{background:var(--olive);color:var(--done-ink);font-weight:600}
+.vbtn:focus-visible{outline:2px solid var(--olive);outline-offset:2px}
+.notice{background:var(--paper);border:1.5px solid var(--olive);border-radius:14px;padding:14px 16px;margin:14px 0 4px}
+.notice h2{font-family:"Gowun Batang",serif;font-size:17px;margin:0 0 6px}
+.notice p{margin:0 0 10px;font-size:14px}
+.notice .row{display:flex;flex-wrap:wrap;gap:8px}
+.move{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:10px 0}
+.move h2{font-family:"Gowun Batang",serif;font-size:16px;margin:0 0 4px}
+.move p{margin:0 0 8px;font-size:13px;color:var(--muted)}
+.move .row{display:flex;gap:8px;margin-bottom:14px}
+.move input{flex:1;min-width:0;font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.move .row:last-child{margin-bottom:0}
+
+/* 사용법·안내 탭 스타일 */
+.guide{margin-top:16px;display:flex;flex-direction:column;gap:14px}
+.guide[hidden]{display:none}
+.g-card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px}
+.g-card.warn{border:1.5px solid var(--olive)}
+.g-card h2{font-family:"Gowun Batang",serif;font-size:18px;margin:0 0 10px;display:flex;align-items:center;gap:8px;color:var(--ink)}
+.g-card h2 .num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;
+  background:var(--olive);color:var(--done-ink);font-family:"IBM Plex Sans KR",sans-serif;font-size:13px;font-weight:700;flex:none}
+.g-card p{margin:0 0 10px;font-size:14.5px;line-height:1.6}
+.g-card p:last-child{margin-bottom:0}
+.g-list{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.55}
+.g-list b{color:var(--olive)}
+.g-demo{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+.g-demo-item{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.g-chip{display:inline-flex;align-items:center;border:1.5px solid var(--line);background:var(--paper);border-radius:9px;padding:5px 9px;font-size:13.5px;font-weight:500;color:var(--ink);gap:6px}
+.g-chip.dashed{border-style:dashed;color:var(--par);font-size:12.5px}
+.g-chip .bx{width:13px;height:13px;border:1.5px solid var(--muted);border-radius:3px}
+.g-chip .ic{padding-left:6px;border-left:1px solid var(--line);color:var(--olive);display:inline-flex}
+.g-chip .ic svg{width:14px;height:14px}
+.g-cta{margin-top:6px;display:flex;gap:8px;flex-wrap:wrap}
+.g-contact{margin:4px 0 0;text-align:center;font-size:12px;line-height:1.7;color:var(--muted)}
+.g-contact a{color:var(--muted);text-decoration:underline}
+
+.reader{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;
+  padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+.reader[hidden]{display:none}
+.rd-top{display:flex;align-items:center;gap:12px;max-width:560px;width:100%;margin:0 auto;padding:12px 16px 8px}
+.rd-x{font:inherit;font-size:18px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.rd-prog{margin-left:auto;color:var(--muted);font-size:14px}
+.rd-bar{max-width:528px;width:calc(100% - 32px);margin:0 auto;height:4px;background:var(--line);border-radius:2px;overflow:hidden}
+.rd-bar i{display:block;height:100%;background:var(--olive);width:0;transition:width .3s}
+.rd-body{flex:1;overflow-y:auto;max-width:560px;width:100%;margin:0 auto;padding:28px 20px 16px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.rd-where{color:var(--muted);font-size:14px}
+.rd-kind{margin-top:18px;font-size:13px;font-weight:600;color:var(--olive);min-height:18px}
+.rd-ref{font-family:"Gowun Batang",serif;font-size:clamp(34px,11vw,52px);margin:4px 0 6px;letter-spacing:-.01em;line-height:1.15}
+.rd-range{margin:10px 0 4px;width:100%;max-width:360px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-align:left}
+.rd-range .bk{font-size:13px;color:var(--muted);margin-bottom:6px}
+.rd-range .ln{display:flex;align-items:baseline;gap:10px;font-size:17px;padding:3px 0}
+.rd-range .ln span{font-size:12px;font-weight:600;color:var(--muted);width:52px;flex:none;white-space:nowrap}
+.rd-range .ln.end b{color:var(--olive)}
+.rd-range .nt{font-size:12px;color:var(--muted);margin-top:6px}
+.rd-state{font-size:14px;color:var(--olive);min-height:21px;font-weight:600}
+.rd-open{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:20px 0 28px}
+.rd-open a{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-size:17px;font-weight:600;
+  padding:14px 22px;border-radius:999px;border:1.5px solid var(--olive);color:var(--olive);background:var(--paper)}
+.rd-open a svg{width:20px;height:20px}
+.rd-group{width:100%;border-top:1px solid var(--line);padding-top:16px;text-align:left}
+.rd-group p{margin:0 0 8px;font-size:13px;color:var(--muted)}
+.rd-group ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.rd-group li{font-size:14px;padding:5px 10px;border-radius:8px;border:1px solid var(--line);color:var(--muted)}
+.rd-group li.cur{border-color:var(--olive);color:var(--ink);font-weight:600}
+.rd-group li.ok{background:var(--olive-soft);color:var(--olive);border-color:transparent}
+.rd-nav{display:flex;gap:10px;max-width:560px;width:100%;margin:0 auto;padding:12px 16px 16px}
+.rd-nav .btn{padding:14px 16px;font-size:16px}
+.rd-nav .primary{flex:1}
+body.reading{overflow:hidden}
+.viewer{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;
+  padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+.viewer[hidden]{display:none}
+.vw-head{background:var(--paper);border-bottom:1px solid var(--line);padding:6px 12px}
+.vw-row{display:flex;align-items:center;gap:8px;max-width:760px;margin:0 auto}
+.vw-close{width:32px;height:32px;font-size:15px;flex:none;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.vw-info{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
+.vw-ref{font-family:"Gowun Batang",serif;font-weight:700;font-size:16px;line-height:1.2;white-space:nowrap}
+.vw-range{font-size:13px;line-height:1.25;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vw-range b{color:var(--olive);font-size:13.5px;font-weight:600}
+.vw-actions{display:flex;align-items:center;gap:6px;flex:none}
+.seg{text-decoration:none;display:inline-flex;align-items:center;gap:4px;font:inherit;font-size:12.5px;padding:6px 11px;white-space:nowrap;flex:none;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;line-height:1}
+.seg:hover{border-color:var(--olive)}
+.seg.on{background:var(--olive);border-color:var(--olive);color:var(--done-ink);font-weight:600}
+.seg:focus-visible{outline:2px solid var(--olive);outline-offset:2px}
+.vw-done{padding:6px 13px;font-size:13px;white-space:nowrap;line-height:1.2}
+#vwFrame{flex:1;width:100%;border:0;background:#fff}
+.vw-foot{font-size:11px;color:var(--muted);text-align:center;padding:3px 8px;background:var(--paper);border-top:1px solid var(--line)}
+.vw-foot a{color:var(--olive);text-decoration:none;font-weight:500}
+@media (max-width:520px){
+  .vw-head{padding:5px 10px}
+  .vw-info{flex-direction:column;gap:1px}
+  .vw-ref{font-size:15px}
+  .vw-range{font-size:12px}
+  .seg .lbl-long{display:none}
+  .tab{font-size:13.5px;padding:9px 4px}
+}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);
+  background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;z-index:10}
+.sec.complete h3{color:var(--olive)}
+.items{display:flex;flex-wrap:wrap;gap:8px}
+.group{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;padding:3px;border-radius:12px;background:transparent}
+.group.has-par{background:color-mix(in srgb,var(--line) 45%,transparent)}
+.ref{font:inherit;cursor:pointer;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);
+  border-radius:10px;padding:7px 11px 7px 9px;display:inline-flex;align-items:center;gap:7px;font-weight:500;font-size:15px;min-height:38px}
+.ref .box{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--muted);flex:none;position:relative}
+.ref.par{font-size:13px;font-weight:400;color:var(--par);padding:5px 9px 5px 7px;min-height:32px;border-style:dashed}
+.ref.par .box{width:13px;height:13px}
+.ref.done{background:var(--olive);border-color:var(--olive);color:var(--done-ink);border-style:solid}
+.ref.done .box{border-color:var(--done-ink);background:var(--done-ink)}
+.ref.done .box::after{content:"";position:absolute;left:4px;top:1px;width:4px;height:8px;border:solid var(--olive);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.ref.par.done .box::after{left:3px;top:0;width:3px;height:7px}
+.pair{display:inline-flex;align-items:stretch}
+.pair .ref{border-top-right-radius:0;border-bottom-right-radius:0}
+.go{display:inline-flex;align-items:center;justify-content:center;min-width:34px;padding:0 8px;
+  border:1.5px solid var(--line);border-left:none;background:var(--paper);color:var(--muted);text-decoration:none;
+  font-size:12px;font-weight:600}
+.go:last-child{border-top-right-radius:10px;border-bottom-right-radius:10px}
+.go:hover{color:var(--olive)}
+.go:focus-visible{outline:2px solid var(--olive);outline-offset:2px}
+.go svg{width:15px;height:15px}
+.pair.par .go{border-style:dashed;min-width:28px;padding:0 6px}
+.pair.par .go svg{width:13px;height:13px}
+.pair.done .go{border-color:var(--olive);border-style:solid;background:var(--olive-soft);color:var(--olive)}
+.ref.next{box-shadow:0 0 0 3px var(--olive-soft);border-color:var(--olive)}
+.note{font-size:12px;color:var(--muted);padding:0 4px}
+body.hide-par .pair.par{display:none}
+body.hide-par .group.has-par{background:transparent}
+
+@keyframes flash{0%{box-shadow:0 0 0 0 var(--olive)}100%{box-shadow:0 0 0 10px transparent}}
+.ref.flash{animation:flash .9s ease-out 2}
+@media (prefers-reduced-motion:reduce){.ref.flash{animation:none}.bar i,.chev{transition:none}}
+footer{color:var(--muted);font-size:12px;margin-top:28px;text-align:center}
+
+/* ───── v4 디자인 개선 ───── */
+:root{--dash:#A3AF9C}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--dash:#62736A}}
+:root[data-theme="dark"]{--dash:#62736A}
+
+/* 상단: 원형 진행률 + 스크롤 시 제목 줄 접기 */
+header.top{transition:top .22s ease}
+header.top.compact{top:calc(env(safe-area-inset-top,0px) - var(--collapse,60px))}
+.meter{flex-direction:row;align-items:center;gap:10px;min-width:0}
+.meter .bar{display:none}
+.meter small{max-width:70px;line-height:1.3;text-align:left}
+.ring{--p:0%;width:52px;height:52px;border-radius:50%;flex:none;position:relative;display:grid;place-items:center;
+  background:conic-gradient(var(--olive) var(--p),var(--line) 0)}
+.ring::before{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--bg)}
+.ring b{position:relative;font-size:14px;letter-spacing:-.02em}
+h1{font-size:19px}
+@media (max-width:440px){.meter small{display:none}}
+
+/* 다음 읽을 곳 카드 */
+.today{display:flex;align-items:center;gap:12px;margin:14px 0 0;padding:12px 14px;background:var(--paper);
+  border:1px solid var(--line);border-left:4px solid var(--olive);border-radius:14px}
+.today-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.today small{color:var(--olive);font-size:12px;font-weight:600}
+.today b{font-family:"Gowun Batang",serif;font-size:19px;line-height:1.3;overflow-wrap:anywhere}
+.today span{color:var(--muted);font-size:12.5px}
+.today .btn{flex:none;min-height:44px}
+
+/* 체크칸: 터치 영역 확대 */
+.group{padding:0;gap:6px}
+.group.has-par,body.hide-par .group.has-par{background:transparent}
+.ref{min-height:44px;padding:8px 13px 8px 11px;gap:9px;font-size:15.5px}
+.ref .box{width:18px;height:18px}
+.ref.par{min-height:40px;padding:6px 11px 6px 9px;font-size:13.5px}
+.ref.par .box{width:16px;height:16px}
+.go{min-width:44px}
+.go svg{width:18px;height:18px}
+.pair.par .go{min-width:40px;padding:0 8px}
+.pair.par .go svg{width:16px;height:16px}
+.note{font-size:13px;line-height:1.45;padding:0 4px;max-width:100%}
+
+/* 점선(병행 구절) 대비 강화 */
+.ref.par,.pair.par .go{border-color:var(--dash)}
+
+/* 완료 상태: 가볍게 (연한 바탕 + 체크) */
+.ref.done{background:var(--olive-soft);border-color:var(--olive);color:var(--ink)}
+.ref.done .box{border-color:var(--olive);background:var(--olive)}
+.ref.done .box::after{left:5.5px;top:1.5px;width:4px;height:8px;border-color:var(--done-ink)}
+.ref.par.done{border-color:var(--olive);color:var(--ink)}
+.ref.par.done .box::after{left:4.5px;top:1px;width:3.5px;height:7.5px}
+.pair.par.done .go{border-color:var(--olive)}
+
+/* 주차 상태: 완료는 흐리게, 지금 읽는 주차는 강조 */
+details.week.complete{opacity:.72}
+details.week.complete[open],details.week.complete:hover{opacity:1}
+.week.complete .wcount::before{content:"✓ ";color:var(--olive);font-weight:700}
+details.week.current{border-color:var(--olive);box-shadow:0 0 0 1px var(--olive)}
+.week.current .wcount::before{content:"읽는 중 · ";color:var(--olive);font-weight:600}
+
+/* 섹션 제목 줄 / 모두 읽음 버튼 */
+.sec h3{flex-wrap:wrap;row-gap:6px}
+.sec h3 .ttl{min-width:0}
+.secall{flex:none;font-size:13px;padding:7px 13px;margin-left:auto}
+@media (prefers-reduced-motion:reduce){header.top{transition:none}}
+
+/* 다음 읽을 곳: 한 줄 compact */
+.today{gap:10px;margin:10px 0 0;padding:6px 8px 6px 12px;border-left-width:3px;border-radius:12px}
+.today-txt{flex-direction:row;align-items:baseline;gap:8px;white-space:nowrap;overflow:hidden}
+.today small{flex:none;font-size:12px}
+.today b{flex:none;font-size:16px;line-height:1.3;overflow-wrap:normal}
+.today span{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+.today .btn{min-height:38px;padding:6px 13px;font-size:14px}
+@media (max-width:440px){.today span{display:none}}
+
+/* 보정: 탭 줄바꿈 방지, 칸 사이 구분선 이중 테두리 제거 */
+.tab{white-space:nowrap;min-width:0}
+.pair .go,.pair.par .go,.pair.done .go,.pair.par.done .go{border-left-width:0}
+@media (max-width:440px){
+  .tab{font-size:13px;padding:9px 2px;gap:4px}
+  .tab .badge{font-size:10.5px;padding:1px 5px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <h1>“어, 성경” 통독 체크표</h1>
+    <div class="meter"><div class="ring" id="ring" aria-hidden="true"><b id="pct">0%</b></div><small id="cnt">0 / 0</small><div class="bar"><i id="totbar"></i></div></div>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="성경 구분 및 안내">
+    <button type="button" class="tab active" data-tab="ot" role="tab" aria-selected="true">구약 (12주) <span class="badge" id="badge-ot">0%</span></button>
+    <button type="button" class="tab" data-tab="nt" role="tab" aria-selected="false">신약 (12주) <span class="badge" id="badge-nt">0%</span></button>
+    <button type="button" class="tab" data-tab="guide" role="tab" aria-selected="false">📖 사용법 · 안내</button>
+  </nav>
+</header>
+
+<div class="wrap">
+  <div class="notice" id="kakao" hidden>
+    <h2>카카오톡 안에서 열려 있어요</h2>
+    <p>여기서 체크하면 기록이 사라질 수 있어요. 오른쪽 아래(아이폰) 또는 오른쪽 위(안드로이드)의 <b>⋯</b> 메뉴에서 <b>"다른 브라우저로 열기"</b>를 눌러 주세요.</p>
+    <div class="row"><button class="btn primary" id="openExt">크롬·사파리로 열기</button><button class="btn" id="copyUrl">주소 복사</button></div>
+  </div>
+
+  <!-- 읽기표 영역 (구약 / 신약 공용 컨트롤) -->
+  <div id="planSection">
+    <div class="today" id="today">
+      <div class="today-txt"><small>다음 읽을 곳</small><b id="todayRef">-</b><span id="todayWhere"></span></div>
+      <button type="button" class="btn primary" id="todayBtn">이어서 읽기</button>
+    </div>
+    <div class="verbar" role="radiogroup" aria-label="성경 번역본">
+      <span>성경 번역본</span>
+      <button class="vbtn" data-ver="SAENEW" role="radio">새번역</button>
+      <button class="vbtn" data-ver="GAE" role="radio">개역개정</button>
+    </div>
+    <div class="tools">
+      <button class="btn primary" id="readBtn">순서대로 읽기</button>
+      <button class="btn" id="expand">모두 펼치기</button>
+      <button class="btn" id="moveBtn">기록 옮기기</button>
+      <span class="sync">이 브라우저에 저장됨</span>
+    </div>
+    <section class="move" id="move" hidden>
+      <h2>다른 폰이나 브라우저로 기록 옮기기</h2>
+      <p>체크 기록은 지금 쓰는 브라우저에만 저장됩니다. 아래 코드를 복사해서 새 브라우저의 같은 칸에 붙여 넣으면 그대로 옮겨집니다.</p>
+      <div class="row"><input id="myCode" readonly aria-label="내 기록 코드"><button class="btn primary" id="copyCode">코드 복사</button></div>
+      <div class="row"><input id="inCode" placeholder="받은 코드를 붙여 넣기" aria-label="기록 코드 붙여 넣기"><button class="btn" id="loadCode">불러오기</button></div>
+    </section>
+    <p class="hint" id="planHint"></p>
+    <main id="app"></main>
+    <footer><button class="btn" id="reset">현재 탭 체크 초기화</button></footer>
+  </div>
+
+  <!-- 사용법 · 안내 탭 영역 -->
+  <section class="guide" id="guideSection" hidden>
+    <div class="g-card warn">
+      <h2><span class="num">!</span>시작 전 꼭 확인해 주세요 (카카오톡 주의)</h2>
+      <p>이 파일은 별도 회원가입 없이 <b>현재 사용 중인 인터넷 브라우저(크롬, 사파리, 삼성 인터넷 등)</b>에 읽기 기록을 자동 저장합니다.</p>
+      <ul class="g-list">
+        <li><b>카카오톡에서 열었을 때:</b> 카톡 대화창에서 파일을 바로 누르면 임시 화면으로 열려, 창을 닫을 때 체크 기록이 사라질 수 있습니다.</li>
+        <li>반드시 우측 상단(안드로이드) 또는 우측 하단(아이폰)의 <b>⋯ 버튼 → "다른 브라우저로 열기"</b>를 눌러 크롬이나 사파리에서 열어 사용해 주세요.</li>
+      </ul>
+    </div>
+
+    <div class="g-card">
+      <h2><span class="num">1</span>어, 성경 통독표 구성</h2>
+      <p>성경을 창세기부터 계시록까지 순서대로 읽는 것이 아니라, <b>역사적 시간 흐름(연대기)</b>에 따라 시편·선지서·서신서를 해당 사건 위치에 끼워 넣어 읽도록 구성되어 있습니다.</p>
+      <ul class="g-list">
+        <li><b>구약 (0주차, 사전 챕터):</b> 욥기를 본 과정 전에 먼저 읽습니다. 12주 과정에는 포함되지 않는 사전 읽기입니다.</li>
+        <li><b>구약 (1~12주):</b> 창세기부터 포로기(다니엘·에스겔)까지 역사 흐름에 따라 시가서와 선지서를 함께 읽습니다.</li>
+        <li><b>신약 (1~12주):</b> 복음서를 예수님의 생애 사건순(공관복음 병행)으로 배열하고, 사도행전 여정에 맞춰 바울서신과 공동서신을 읽습니다.</li>
+      </ul>
+    </div>
+
+    <div class="g-card">
+      <h2><span class="num">2</span>화면 버튼 읽는 법 및 본문 보기</h2>
+      <p>각 주차를 누르면 세부 단락이 펼쳐집니다. 구절 버튼의 좌우 영역을 각각 눌러 활용할 수 있습니다.</p>
+      <div class="g-demo">
+        <div class="g-demo-item">
+          <span class="g-chip"><span class="bx"></span>창1:1-25<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2z"/><path d="M22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg></span></span>
+          <span><b>실선 칸:</b> 본 구절 (클릭 시 읽음 체크)</span>
+        </div>
+        <div class="g-demo-item">
+          <span class="g-chip dashed"><span class="bx"></span>마3:13-17<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2z"/><path d="M22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg></span></span>
+          <span><b>점선 칸:</b> 같은 사건의 병행·관련 구절</span>
+        </div>
+      </div>
+      <ul class="g-list">
+        <li><b>체크하기:</b> 왼쪽의 <b>성경 구절 글씨</b>를 누르면 초록색으로 체크됩니다. 소제목 오른쪽의 <b>"모두 읽음"</b> 버튼을 누르면 해당 단락 전체가 한 번에 체크됩니다.</li>
+        <li><b>성경 본문 바로 읽기 (책 아이콘 📖):</b> 구절 오른쪽의 <b>책 아이콘</b>을 누르면 대한성서공회 성경 본문이 화면에 바로 열립니다. 상단 고정 바에서 <b>"몇 장 몇 절부터 어디까지 읽으면 되는지"</b> 계속 안내해 줍니다.</li>
+        <li><b>번역본 선택 & 오디오 성경:</b> 상단에서 <b>새번역 / 개역개정</b>을 언제든 바꿀 수 있으며, 본문 화면 상단의 <b>🎧 드라마바이블 듣기</b>를 누르면 유튜브 공동체성경읽기 오디오로 연결됩니다.</li>
+      </ul>
+    </div>
+
+    <div class="g-card">
+      <h2><span class="num">3</span>편의 기능 활용하기</h2>
+      <ul class="g-list">
+        <li><b>순서대로 읽기 버튼:</b> 오늘 어디까지 읽었는지 찾을 필요 없이, 아직 안 읽은 첫 구절을 큰 화면으로 띄워주고 <b>"다 읽음, 다음 →"</b> 버튼으로 한 구절씩 차례대로 넘기며 읽을 수 있습니다.</li>
+        <li><b>기록 옮기기 (백업·기기 변경):</b> 폰을 바꾸거나 PC와 스마트폰의 진도를 맞추고 싶을 때 <b>"기록 옮기기"</b>를 눌러 내 기록 코드를 복사한 뒤, 새 기기의 같은 칸에 붙여 넣고 불러오면 됩니다. (구약·신약 코드는 각각 별도로 생성됩니다.)</li>
+      </ul>
+      <div class="g-cta">
+        <button type="button" class="btn primary" onclick="switchTab('ot')">구약 통독 시작하기 →</button>
+        <button type="button" class="btn" onclick="switchTab('nt')">신약 통독 시작하기 →</button>
+      </div>
+    </div>
+    <p class="g-contact">버전 V1.3 · 최종 업데이트 2026.12.02<br>문의 사항: <a href="mailto:delight97@gmail.com">delight97@gmail.com</a></p>
+  </section>
+
+  <div id="toast" role="status" hidden></div>
+  <div class="viewer" id="viewer" hidden role="dialog" aria-modal="true" aria-labelledby="vwRef">
+    <div class="vw-head">
+      <div class="vw-row">
+        <button class="rd-x vw-close" id="vwClose" aria-label="닫기">✕</button>
+        <div class="vw-info">
+          <div class="vw-ref" id="vwRef"></div>
+          <div class="vw-range" id="vwRange"></div>
+        </div>
+        <div class="vw-actions">
+          <a class="seg" id="vwListen" href="#" target="_blank" rel="noopener" title="유튜브에서 드라마바이블로 듣기">🎧 <span class="lbl-long">드라마바이블 </span>듣기</a>
+          <button class="btn primary vw-done" id="vwDone">다 읽음</button>
+        </div>
+      </div>
+    </div>
+    <iframe id="vwFrame" title="성경 본문" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    <div class="vw-foot">본문이 안 보이면 <a id="vwExt" href="#" target="_blank" rel="noopener">새 창으로 열기(대한성서공회) ↗</a></div>
+  </div>
+  <div class="reader" id="reader" hidden role="dialog" aria-modal="true" aria-labelledby="rdRef">
+    <div class="rd-top">
+      <button class="rd-x" id="rdClose" aria-label="닫기">✕</button>
+      <span class="rd-prog" id="rdProg"></span>
+    </div>
+    <div class="rd-bar"><i id="rdBar"></i></div>
+    <div class="rd-body">
+      <div class="rd-where" id="rdWhere"></div>
+      <div class="rd-kind" id="rdKind"></div>
+      <h2 class="rd-ref" id="rdRef"></h2>
+      <div class="rd-range" id="rdRange"></div>
+      <div class="rd-state" id="rdState"></div>
+      <div class="rd-open" id="rdOpen"></div>
+      <div class="rd-group" id="rdGroup"></div>
+    </div>
+    <div class="rd-nav">
+      <button class="btn" id="rdPrev">← 이전</button>
+      <button class="btn primary" id="rdDone">다 읽음, 다음 →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── 구약 / 신약 읽기표 데이터 ──────────────────────────────
+const PLANS = {
+  ot: [
+ {
+  "w": "0",
+  "pre": true,
+  "tag": "사전 챕터",
+  "secs": [
+   [
+    "욥1-10장",
+    [
+     "욥1-2장(욥의 서문, 사탄이 욥을 시험함)",
+     "욥3-10장(논쟁의 제1라운드: 욥의 고난은 죄 때문이라는 친구들)"
+    ]
+   ],
+   [
+    "욥11-21장",
+    [
+     "욥11-14장(1라운드 소발의 말과 욥의 대답)",
+     "욥15-21장(논쟁의 제2라운드)"
+    ]
+   ],
+   [
+    "욥22-31장",
+    [
+     "욥22-31장(논쟁의 제3라운드)"
+    ]
+   ],
+   [
+    "욥32-42장",
+    [
+     "욥32-37장(엘리후의 연설)",
+     "욥38-42:6(하나님의 연설, 욥의 겸손)",
+     "욥42:7-17(욥을 회복시키심)"
+    ]
+   ]
+  ]
+ },
+ {
+  "w": "1",
+  "secs": [
+   [
+    "창1-11장",
+    [
+     "창1:1-25(이과과목으로 시작되는 성경)",
+     "창1:26-3:24(창조의 목적은 사람이었다)",
+     "창4-5장(두 역사의 성격: 가인 계열, 셋 계열)",
+     "창6-11장(노아 홍수, 가인계열은 바벨론 제국으로, 셋 계열은 이스라엘로 이어지다)"
+    ]
+   ],
+   [
+    "창12-24장",
+    [
+     "창12:1-3(이스라엘 나라의 존재의의)",
+     "창12:4-18:19(아브람, 약속의 땅 정착, 언약 맺으심)",
+     "창18:20-20장(소돔과 고모라)",
+     "창21-24장(주민등록번호 2번 이삭)"
+    ]
+   ],
+   [
+    "창25-35장",
+    [
+     "창25-26장(아브라함의 죽음과 이삭의 인생)",
+     "창27-35장(야곱의 인생)"
+    ]
+   ],
+   [
+    "창36-45장",
+    [
+     "창36장(에서의 자손, 세일의 자손)",
+     "창37-38장(요셉의 인생)",
+     "창39-45장(요셉, 애굽에서 총리가 됨)"
+    ]
+   ],
+   [
+    "창46-50장, 출1-4:17",
+    [
+     "창46-50장(요셉의 인생)",
+     "출1:1-4:17(모세의 신 경험)"
+    ]
+   ],
+   [
+    "출4:18-13장",
+    [
+     "출4:18-11장(열 가지 재앙으로 바로가 항복함)",
+     "출12-13장(해방을 기념하는 유월절 명절 생김, 이스라엘 백성의 애굽 탈출)"
+    ]
+   ],
+   [
+    "출14-22장",
+    [
+     "출14-19:1(홍해를 건너 시내산에 도착함)",
+     "출19:2-25(이스라엘 전체와 언약 맺으심)",
+     "출20-22장(십계명, 구체적인 법을 주심)"
+    ]
+   ]
+  ]
+ },
+ {
+  "w": "2",
+  "secs": [
+   [
+    "출23-31장",
+    [
+     "출23-31장(40일간 시내산에 올라가 법을 받음)"
+    ]
+   ],
+   [
+    "출32-40장",
+    [
+     "출32장(시내산 아래서 백성들은 금송아지를 만들다)",
+     "출33장(하나님의 실망)",
+     "출34장(다시 두 증거판을 주심)",
+     "출35-40장(성막 만들기 프로젝트)"
+    ]
+   ],
+   [
+    "민9:1-14절, 1-8장, 9:15-23절",
+    [
+     "민9:1-14(두 번째 유월절을 지킴)",
+     "민1-2장(제1차 인구조사: 병력을 조사시킴)",
+     "민3-4장(레위지파 인구조사에 대한 특별기록)",
+     "민5-7장(율법, 성막 완성 예물 드림)",
+     "민8장(레위 자손 헌신예배), 민9:15-23(레위 자손 헌신예배)"
+    ]
+   ],
+   [
+    "민10-20:13절",
+    [
+     "민10:1-10(이동하기 위하여 나팔 사인을 정함)",
+     "민10:11-12(시내산 출발)",
+     "민10:13-12장(바란 광야까지 오는 노정)",
+     "민13:1-20:13(정탐꾼 사건으로 벌을 받아 38년 세월을 가데스바네아에서 머문 기간)"
+    ]
+   ],
+   [
+    "민20:14-28장",
+    [
+     "민20:14-21장(드디어 이동! 요단 동편 땅 점령)",
+     "민22-24장(발람에게 이스라엘을 저주하게 함)",
+     "민25장(바알브올에 접하는 사건 발생)",
+     "민26-28장(두 번째 인구조사, 모세 후임 여호수아 임직식)"
+    ]
+   ],
+   [
+    "민29-36장",
+    [
+     "민29-31장(율법, 미디안을 정복함)",
+     "민32-36장(그 이후 요단 동편 상황 정리)"
+    ]
+   ],
+   [
+    "레1-8장",
+    [
+     "레1-7장(정보, 제사 드리는 방법들)",
+     "레8장(제사장 위임식)"
+    ]
+   ]
+  ]
+ },
+ {
+  "w": "3",
+  "secs": [
+   [
+    "레9-10, 16-17, 11-15장",
+    [
+     "레9-10장(제사 실전! 실제로 처음 제사 드리기)",
+     "레16-17장(제사 실전에 이어지는 내용)",
+     "레11-15장(가나안 자연환경 정보)"
+    ]
+   ],
+   [
+    "레18-27장",
+    [
+     "레18-20장(가나안 종교문화 정보)",
+     "레21-22장(아론계열 제사장이 유념해야 할 주의사항)",
+     "레23-25장(후손들이 지켜야 할 절기들, 토지법)",
+     "레26-27장(이제 결단하라!, 서약에 대한 규례)"
+    ]
+   ],
+   [
+    "신1-8장",
+    [
+     "신1-3장(모압 평지까지 오게 된 자초지종 회고)",
+     "신4-8장(광야 2세대에게 주는 요점정리)"
+    ]
+   ],
+   [
+    "신9-17장",
+    [
+     "신9-11장(출애굽기 중요 내용 복습 및 방향 제시)",
+     "신12-13장(가나안 입성이유)",
+     "신14-17장(가나안에 들어가서 생길 여러 상황 정보)"
+    ]
+   ],
+   [
+    "신18-26장",
+    [
+     "신18-19장(제사장들과 레위인들의 분깃, 도피성)",
+     "신20-26장(가나안에서 생길 여러 상황에 대한 정보)"
+    ]
+   ],
+   [
+    "신27-34장",
+    [
+     "신27-28장(자, 다 들었으면 이제 결단하라)",
+     "신29-30장(모압언약)",
+     "신31-34장(후계자 여호수아, 모세의 애가, 모세의 죽음)"
+    ]
+   ],
+   [
+    "수1-8장",
+    [
+     "수1-4장(여호수아가 이끄는 백성들 요단강을 건너다)",
+     "수5-7장(여리고, 아이 성 정복)",
+     "수8장(에발산, 그리심산 앞에서 축복과 저주를 선포함)"
+    ]
+   ]
+  ]
+ },
+ {
+  "w": "4",
+  "secs": [
+   [
+    "수9-16장",
+    [
+     "수9-12장(기브온 전투, 메롬 물가 전투, 땅 정복 총정리)",
+     "수13-16장(정복하지 못한 땅, 요단 동편, 서편 땅 분배 정리)"
+    ]
+   ],
+   [
+    "수17-24장",
+    [
+     "수17-21장(요단 서편 나머지 땅 분배)",
+     "수22장(르우벤, 갓, 므낫세1/2지파 병력이 요단 동편으로 돌아가다)",
+     "수23-24장(여호수아도 고별 설교하고 죽다)"
+    ]
+   ],
+   [
+    "삿1-8장",
+    [
+     "삿1-2장(여호수아가 죽은 후 급속히 하나님을 배반하고 바알과 아세라를 섬김)",
+     "삿3장(옷니엘 40년, 에훗 80년, 삼갈)",
+     "삿4-8장(드보라 40년, 기드온 40년)"
+    ]
+   ],
+   [
+    "삿9-16장",
+    [
+     "삿9장(아비멜렉)",
+     "삿10-12장(돌라, 야일, 입다, 입산, 엘론, 압돈)",
+     "삿13-16장(삼손 20년 간)"
+    ]
+   ],
+   [
+    "삿17-21, (룻1-4장)",
+    [
+     "삿17-21장(미가의 신상사건, 레위인 첩 사건)",
+     "룻1-4장(룻 이야기)"
+    ]
+   ],
+   [
+    "삼상1-8장",
+    [
+     "삼상1-3장(사사기 배경 속에서 태어난 사무엘)",
+     "삼상4-8장(사사처럼 활동하고 있는 사무엘)"
+    ]
+   ],
+   [
+    "삼상9-15장",
+    [
+     "삼상9-12장(라마에서 기름 부음 받은 사울, 왕으로 인정받다)",
+     "삼상13-15장(사울이 하나님을 배반함)"
+    ]
+   ]
+  ]
+ },
+ {
+  "w": "5",
+  "secs": [
+   [
+    "삼상16-20, (시59편)",
+    [
+     "삼상16-18장(하나님이 다윗을 택하심)",
+     "삼상19-20장(시59편)"
+    ]
+   ],
+   [
+    "(시1-2, 4-6, 8-17편)",
+    [
+     "시1-2편(복 있는 사람, 환난과 질고 중에 도움이신 하나님), 시4-6편, 시8-17편"
+    ]
+   ],
+   [
+    "삼상21장, (시34, 56편)",
+    [
+     "삼상21장(시34편,시56편)"
+    ]
+   ],
+   [
+    "삼상22장, (시52, 57편)",
+    [
+     "삼상22장(시52편,시57편)"
+    ]
+   ],
+   [
+    "삼상23장, (시54편), 삼상24장",
+    [
+     "삼상23장(시54편)"
+    ]
+   ],
+   [
+    "(시63, 142편), 삼상25-26장(시7편)",
+    [
+     "삼상24장(시63편,시142편), 삼상25-26장(시7편)"
+    ]
+   ],
+   [
+    "삼상27-31장",
+    [
+     "삼상27-31장(망명 생활 말기 스토리)"
+    ]
+   ],
+   [
+    "삼하1-2:11절, (시19-30편)",
+    [
+     "삼하1:1-2:11(사울의 전사, 다윗은 헤브론에서 유다의 왕이 됨)",
+     "시19-30편(다윗의 인생을 염두에 두고 읽는 시편)"
+    ]
+   ],
+   [
+    "삼하2:12-5장, (시31-41편)",
+    [
+     "삼하2:12-5:5(다윗, 남북 통일왕국의 왕으로 등극)",
+     "삼하5:6-5:25(왕이 되자마자 다윗은 첫 프로젝트로 예루살렘을 수도로 도읍함)",
+     "시31-41편(여러 상황 속에서 부르짖은 기도 시들)"
+    ]
+   ],
+   [
+    "삼하6-7장, (시42-50편)",
+    [
+     "삼하6-7장(법궤를 예루살렘으로 옮김, 하나님과 언약 맺음)",
+     "시42-50편(고라자손의 노래)"
+    ]
+   ],
+   [
+    "삼하8장, (시60편)",
+    [
+     "삼하8장(시60편)"
+    ]
+   ],
+   [
+    "삼하9-12장, (시51편)",
+    [
+     "삼하9-12장(시51편)"
+    ]
+   ],
+   [
+    "삼하13-19장, (시3편)",
+    [
+     "삼하13-19장(아들 압살롬의 반역)",
+     "시3편(압살롬에게 쫓기면서 지은 시)"
+    ]
+   ]
+  ]
+ },
+ {
+  "w": "6",
+  "secs": [
+   [
+    "삼하20-24장, (시18편)",
+    [
+     "삼하20-24장(시18편)"
+    ]
+   ],
+   [
+    "(시53, 55, 58, 61-62, 64-71편)",
+    [
+     "시53편(다윗의 일생을 마무리하면서 읽는 시편), 시55편, 시58편, 시61-62편, 시64-71편"
+    ]
+   ],
+   [
+    "왕상1-6장, (시72편)",
+    [
+     "왕상1-2장(솔로몬, 2대왕으로 오르기까지)",
+     "왕상3-4장(솔로몬 왕국의 완성, 국경요새를 강화함)",
+     "왕상5-6장(성전건축)",
+     "시72편(시편 중 솔로몬의 시)"
+    ]
+   ],
+   [
+    "(잠1-10장)",
+    [
+     "잠1:1-7(잠언의 목차와 쓰는 목적)",
+     "잠1:8-10장(진정한 지혜를 가르치는 훈계의 노래)"
+    ]
+   ],
+   [
+    "(잠11-15장), 왕상7-8장",
+    [
+     "잠11-15장(부차적인 솔로몬의 잠언들)",
+     "왕상7장(솔로몬의 궁궐건축, 성전 내부시설)",
+     "왕상8장(언약궤를 성전에 옮겨 온 후 성전봉헌예배)"
+    ]
+   ],
+   [
+    "왕상9-11장, (잠16-20장)",
+    [
+     "왕상9-10장(과거 조상들과 했던 언약을 재확인하심)",
+     "왕상11장(솔로몬의 배교와 죽음)",
+     "잠15-20장(부차적인 솔로몬의 잠언들: 약 375개의 짧은 격언 모음집)"
+    ]
+   ],
+   [
+    "(잠21-31장)",
+    [
+     "잠21-24장(지혜자의 말씀)",
+     "잠25-29장(솔로몬의 잠언)",
+     "잠30장(야게의 아들 아굴의 말씀)",
+     "잠31장(르무엘 왕을 훈계한 잠언, 완전한 아내에 대한 서술)"
+    ]
+   ]
+  ]
+ },
+ {
+  "w": "7",
+  "secs": [
+   [
+    "(전1-12장)",
+    [
+     "전1-2장(해 아래의 세상과 인간의 한계)",
+     "전3-8장(하나님의 때, 해아래의 현실, 심판)",
+     "전9-12장(필연과 우연, 결론)"
+    ]
+   ],
+   [
+    "(아1-8장)",
+    [
+     "아1-4장(사랑하는 두 관계)",
+     "아5-7장(사랑이 멸시를 받으나 승리함)",
+     "아8장(아름답고 겸손한 술람미 여인)"
+    ]
+   ],
+   [
+    "왕상12-19장",
+    [
+     "왕상12-14장(남북분열, 여로보암의 죄)",
+     "왕상15-16장(여로보암의 길, 아합의 길)",
+     "왕상17-19장(비, 누가 주는 것인가?)"
+    ]
+   ],
+   [
+    "왕상20-22장, 왕하1-4장",
+    [
+     "왕상20-22장(아합의 치정과 그의 개 같은 죽음)",
+     "왕하1-2장(엘리야의 승천)",
+     "왕하3-4장(엘리사의 활동)"
+    ]
+   ],
+   [
+    "왕하5-8:24절, (옵1장), 왕하8:25-10장",
+    [
+     "왕하5-8:24(엘리사의 활동)",
+     "옵1장(BC 9세기 선지자)",
+     "왕하8:25-10장(예후가 아합의 집을 멸망시킴)"
+    ]
+   ],
+   [
+    "왕하11-13장, (욜1-3장), 왕하14장, (호1-3장)",
+    [
+     "왕하11장(아달랴, 남방유다에서 여왕이 됨)",
+     "왕하12-14장(아달랴 제거, 요아스 왕으로 세움)",
+     "욜1-3장(BC 9세기, 하나님의 절대왕권을 선포함)",
+     "호1-3장(고멜과 이스라엘의 죄악)"
+    ]
+   ],
+   [
+    "(호4-14장)",
+    [
+     "호4-7장(이스라엘의 죄를 규탄함)",
+     "호8-9장(심판을 경고함)",
+     "호10-14장(이스라엘의 죄와 최종적인 회복)"
+    ]
+   ]
+  ]
+ },
+ {
+  "w": "8",
+  "secs": [
+   [
+    "(암1-9장), (욘1-4장), 왕하15:1-12",
+    [
+     "암1-6장(여로보암 2세 당시 이스라엘 죄악상을 폭로)",
+     "암7-9장(심판의 날에 대한 예언적 설교)",
+     "욘1-4장(요나의 사명, 도피, 회개, 니느웨의 사역)",
+     "왕하15:1-12(예후 왕조의 끝)"
+    ]
+   ],
+   [
+    "왕하15:13-20장, (사1-4:1절)",
+    [
+     "왕하15:13-17장(북이스라엘이 결국 앗수르에 망함)",
+     "왕하18-20장(남방 유다 히스기야의 치정)",
+     "사1-4:1(유다의 타락, 예배의 타락)"
+    ]
+   ],
+   [
+    "(사4:2-12장)",
+    [
+     "사4:2-6장(이사야의 소명)",
+     "사7-9:7(임마누엘 예언)",
+     "사9:8-12장(이새의 줄기에서 나오는 왕의 출현)"
+    ]
+   ],
+   [
+    "(사13-23장)",
+    [
+     "사13-23장(바벨론을 통해 내 백성들을 괴롭히리라, 그러나 결국 너 바벨론도 망한다)"
+    ]
+   ],
+   [
+    "(사24-32장)",
+    [
+     "사24-27장(그날이 오면, 그날이 오면...)",
+     "사28-29장(예루살렘아! 남방 유다야!)",
+     "사30-32장(이사야 이후 100년쯤 뒤에 나타날 예레미야 시대상 예언)"
+    ]
+   ],
+   [
+    "(사33-39장), (미1-2장)",
+    [
+     "사33-35장(이제 하나님의 영원한 나라가 이르리라)",
+     "사36-39장(왕하18:13-20:19의 배경)",
+     "미1-2장(이스라엘과 유다에 임할 심판)"
+    ]
+   ],
+   [
+    "(미3-7장), 왕하21:1-18, (사40-42장)",
+    [
+     "미3-7장(미래에 도래할 메시아 왕국)",
+     "왕하21:1-18(므낫세 왕의 통치)",
+     "사40-42장(희망과 회복, 메시아의 프로필)"
+    ]
+   ]
+  ]
+ },
+ {
+  "w": "9",
+  "secs": [
+   [
+    "(사43-49장)",
+    [
+     "사43-45장(구원의 약속, 구속자이신 여호와)",
+     "사46-47장(바벨론아 너는 반드시 심판 받는다)",
+     "사48-49장(새 예루살렘의 회복)"
+    ]
+   ],
+   [
+    "(사50-57장)",
+    [
+     "사50-54장(고난 받는 종 그리스도에 의한 구원)",
+     "사55-57장(하나님의 초대와 경고)"
+    ]
+   ],
+   [
+    "(사58-66장)",
+    [
+     "사58-60장(예루살렘아 일어나서 빛을 비추어라)",
+     "사61-66장(이스라엘의 완전한 승리)"
+    ]
+   ],
+   [
+    "왕하21:19-23:30절, (나1-3장), (습1-3장)",
+    [
+     "왕하21:19-23:30(이사야의 말년. 아몬, 요시야 왕)",
+     "나1-3장(앗수르 니느웨의 멸망 예언)",
+     "습1-3장(심판을 경고, 구원의 약속)"
+    ]
+   ],
+   [
+    "(렘1-6장, 11-12장)",
+    [
+     "렘1-6장(예레미야의 사역 시작: 요시야 왕 13년)",
+     "렘11-12장(예레미야의 사역은 신명기 신학이 기초)"
+    ]
+   ],
+   [
+    "(렘7-10장), 왕하23:31-34, (렘21:11-22:19)",
+    [
+     "렘7-10장(예루살렘 성전 설교)",
+     "왕하23:31-34(렘21:11-22:19)"
+    ]
+   ],
+   [
+    "왕하23:35-24:5, (렘26장)",
+    [
+     "왕하23:35-24:5(렘26장)"
+    ]
+   ],
+   [
+    "(렘14-20, 35, 46-49:33절)",
+    [
+     "렘14-20장(여호야김 왕 초기 때), 렘35장(여호야김 왕 초기 때)",
+     "렘46-49:33(여호야김 4년, 세계열방에 대한 예언)"
+    ]
+   ]
+  ]
+ },
+ {
+  "w": "10",
+  "secs": [
+   [
+    "(렘36, 45, 25장)(합1-3장)",
+    [
+     "렘36장(여호야김 4년, 두루마리 사건), 렘45장, 렘25장",
+     "합1-3장(바벨론 침공상황, 하박국의 호소와 응답)"
+    ]
+   ],
+   [
+    "왕하24:6-17, (렘13, 22:20-30절)",
+    [
+     "왕하24:6-17(렘13장,렘22:20-30)"
+    ]
+   ],
+   [
+    "(렘23-24장), 왕하24:18-25장, (렘29-31, 27-28장)",
+    [
+     "렘23-24장(참 이스라엘 왕의 프로필)",
+     "왕하24:18-25장(시드기야 왕 때)",
+     "렘29-31장(예레미야의 행동예언, 반 바벨론 움직임), 렘27-28장"
+    ]
+   ],
+   [
+    "(렘49:34-39, 50-51, 37-38장, 21:1-10, 32-34장)",
+    [
+     "렘49:34-39(열국의 미래, 바벨론멸망 예언), 렘50-51장(열국의 미래, 바벨론멸망 예언)",
+     "렘37-38장(예루살렘 멸망직전), 렘21:1-10, 렘32-34장"
+    ]
+   ],
+   [
+    "(렘39, 52, 40-44장), (애1-5장)",
+    [
+     "렘39장(예루살렘 성 함락), 렘52장(예루살렘 성 함락)",
+     "렘40-44장(유다 멸망이후 스토리)",
+     "애1-5장(유다의 멸망 앞에서 예레미야가 흐느낌)"
+    ]
+   ],
+   [
+    "(단1-9장)",
+    [
+     "단1-3장(다니엘의 사명과 느부갓네살 신상 꿈)",
+     "단4-5장(신 바벨론 최후의 날에 대한 예언과 성취)",
+     "단6-9장(다니엘이 본 묵시)"
+    ]
+   ],
+   [
+    "(단10-12장), (겔1-7장)",
+    [
+     "단10-12장(세상 끝날 까지의 세계역사와 종말)",
+     "겔1장(에스겔, 하나님의 보좌를 보다)",
+     "겔2-3장(에스겔, 선지자로 파송하다)",
+     "겔4-7장(예루살렘이 멸망할 것을 행동예언 함)"
+    ]
+   ],
+   [
+    "(겔8-18장)",
+    [
+     "겔8-11장(직접 보여주마! 예루살렘에서 일어나는 일들을...)",
+     "겔12-13장(멸망을 예언해도 듣지 않는 백성들)",
+     "겔14-18장(다시 신탁을 요청하는 장로들)"
+    ]
+   ],
+   [
+    "(겔19-28장)",
+    [
+     "겔19장(에스겔의 애가)",
+     "겔20-23장(예루살렘 멸망직전의 마지막 경고)",
+     "겔24장(예루살렘 함락, 에스겔의 아내도 이때 죽다)",
+     "겔25-28장(암몬, 모압, 에돔등 이방나라도 망한다)"
+    ]
+   ]
+  ]
+ }
+,
+ {
+ "w": "11",
+ "secs": [
+  [
+   "(겔29-39장)",
+   [
+    "겔29-32장(애굽, 너도 망한다)",
+    "겔33-39장(영원한 하나님의 나라 이스라엘의 승리)"
+   ]
+  ],
+  [
+   "(겔40-48장)",
+   [
+    "겔40-48장(다시 하나님의 영이 에스겔을 예루살렘 성전으로 이끌어 가심)"
+   ]
+  ],
+  [
+   "대상1-9장",
+   [
+    "대상1-9장(아담에서 포로귀환 백성까지의 족보)"
+   ]
+  ],
+  [
+   "대상10-16장,(시105,73-75편)",
+   [
+    "대상10-14장(사울 왕, 다윗의 전성시대 시작)",
+    "대상15-16장(시105편)(법궤를 옮겨옴)",
+    "시73-75편(작사 작곡 예배전문가 아삽의 시편)"
+   ]
+  ],
+  [
+   "(시76-89편)",
+   [
+    "시76-83편(아삽의 시편)",
+    "시84-89편(고라자손의 시편)"
+   ]
+  ],
+  [
+   "대상17-22:1,(시90-104,106편)",
+   [
+    "대상17-22:1(여기까지 다윗의 전성시대)",
+    "시90편(모세의 기도)",
+    "시91-104편(하나님의 우주적 통치를 찬양함)",
+    "시106편(출애굽에서 바벨론포로 때까지의 타락사)"
+   ]
+  ],
+  [
+   "대상22:2-26장,(시107-117편)",
+   [
+    "대상22:2-26장(성전건축 준비)",
+    "시107-117편(성전에 올라가는 노래)"
+   ]
+  ],
+  [
+   "(시118-134편)",
+   [
+    "시118-119편(찬양의 이유, 하나님의 말씀)",
+    "시120-134편(성전에 올라가는 노래)"
+   ]
+  ],
+  [
+   "대상27-29장(시135-137편)",
+   [
+    "대상27-29장(계속 성전건축 준비를 하는 다윗)",
+    "시135-137편(다윗의 찬양시)"
+   ]
+  ],
+  [
+   "(시138-150)",
+   [
+    "시138-145편(여덟 편의 다윗의 찬송시와 기도시)",
+    "시146-150편(시편의 마지막 다섯 편의 시)"
+   ]
+  ]
+ ]
+},
+ {
+ "w": "12",
+ "secs": [
+  [
+   "대하1-9장",
+   [
+    "대하1-9장(솔로몬 왕의 역사)"
+   ]
+  ],
+  [
+   "대하10-20장",
+   [
+    "대하10-12장(남북분열과 르호보암 왕의 역사)",
+    "대하13-20장(여호사밧 왕 - 아합의 죽음까지)"
+   ]
+  ],
+  [
+   "대하21-27장",
+   [
+    "대하21-23:15(여호람, 아하시야, 아달랴)",
+    "대하23:16-27장(요아스, 아마샤, 웃시야, 요담)"
+   ]
+  ],
+  [
+   "대하28-36:21",
+   [
+    "대하28장(아하스 왕 - 이사야, 미가 활동시작)",
+    "대하29-32장(히스기야 왕)",
+    "대하33-35장(요시야 왕 - 예레미야 활동시작)",
+    "대하36:1-21(여호아하스-시드기야 - 스바냐, 하박국 끼어들어감)"
+   ]
+  ],
+  [
+   "대하36:22-23절, 스1-6장,(학1-2장)",
+   [
+    "대하36:22-23(고레스 칙령), 스1:1-4(고레스 칙령)",
+    "스1:5-2장(포로귀환 백성들 명단)",
+    "스3-6장(성전재건, 학개 스가랴의 격려로 완공)",
+    "학1-2장(성전건축을 격려하는 학개)"
+   ]
+  ],
+  [
+   "(슥1-14장)",
+   [
+    "슥1-8장(성전건축 기간 중에 스가랴가 한 설교들)",
+    "슥9-14장(세상나라는 무너지고 평화의 왕이 영원할 것이다)"
+   ]
+  ],
+  [
+   "(에1-10장)",
+   [
+    "에1-4장(유다 민족의 위기, 죽으면 죽으리라)",
+    "에5-7장(하만의 음모와 몰락)",
+    "에8-10장(모르드개 등극과 유대인이 승리)"
+   ]
+  ],
+  [
+   "스7-10장, 느1-6장",
+   [
+    "스7-10장(2차 귀환, 에스라의 영적 사회적 부흥운동)",
+    "느1-6장(3차 귀환, 예루살렘 성벽개축)"
+   ]
+  ],
+  [
+   "느7-13장,(말1-4장)",
+   [
+    "느7-13장(성벽을 완성한 후의 사역)",
+    "말1-4장(구약의 마지막 선지자 말라기)"
+   ]
+  ]
+ ]
+}
+],
+  nt: [
+ {w:"1", secs:[
+  ["탄생",["눅1:1-38, 마1:18-25, 눅1:39-80, 눅2:1-7, 마1:1-17(눅3:23b-38), 눅2:8-38, 마2:1-23"]],
+  ["어린시절",["눅2:39-3:18(마3:1-12)(막1:1-8)(요1:1-28)"]],
+  ["자투리 공생애",["눅3:21-23a(마3:13-17)(막1:9-11), 눅4:1-13(마4:1-11)(막1:12-13), 요1:29-51, 요2:1-12"]],
+  ["유월절(1), 유대",["요2:13-25, 요3장, 요4:1-2, 눅3:19-20(마4:12a)(막1:14a), 요4:3(마4:12b)(막1:14b), 요4:4-42"]]
+ ]},
+ {w:"2", secs:[
+  ["유(1) 이후, 갈릴리 1차",[
+   "요4:43-54, 눅4:14-30, 마4:13-17(막1:14b-15), 눅5:1-11(마4:18-22)(막1:16-20)",
+   "눅4:31-41(마8:14-17)(막1:21-34), 눅4:42-44(마4:23-25)(막1:35-39)",
+   "눅5:17-32(마9:1-13)(막2:1-17), 눅5:33-39(마9:14-17)(막2:18-22)"]],
+  ["유(2), 예루살렘",["요5장"]]
+ ]},
+ {w:"3", secs:[
+  ["유(2) 이후, 갈릴리 2차",[
+   "눅6:1-11(마12:1-21)(막2:23-3:6), 눅6:12-19(막3:7-19), 눅6:20-49(마5-7장), 눅5:12-16",
+   "눅7:1-10(마8:1-13,막1:40-45), 눅7:11-35(마11:2-19), 마11:20-30, 눅7:36-50",
+   "마12:22-45(막3:20-30,눅11:14-36), 눅11:37-54, 눅8:1-18(마13:1-53)(막4:1-34), 눅12:1-13:9",
+   "눅13:18-21, 눅8:19-21(마12:46-50)(막3:31-35), 막4:35-5:20(마8:23-34)(눅8:22-39)",
+   "막5:21-43(마9:18-26)(눅8:40-56), 마9:27-34, 막6:1-6a(마13:54-58)",
+   "마9:35-11:1(막6:6b-13)(눅9:1-6), 막6:14-29(마14:1-12)(눅9:7-9)"]],
+  ["유(3)",[
+   "막6:30(눅9:10-11), 막6:31-44(마14:13-21)(눅9:12-17)(요6:1-15)",
+   "요6:16-71(마14:22-36)(막6:45-56), 마15:1-20(막7:1-23)"]],
+  ["은둔",["마15:21-28(막7:24-30), 막7:31-37(마15:29-31), 마15:32-39(막8:1-10), 마16:1-12(막8:11-26)"]],
+  ["가이사랴 빌립보",[
+   "마16:13-28(막8:27-9:1)(눅9:18-27), 마17:1-13(막9:2-13)(눅9:28-36)",
+   "막9:14-32(마17:14-23)(눅9:37-45), 마17:24-27, 마18:1-35(막9:33-50)(눅9:46-50,눅17:1-10)"]]
+ ]},
+ {w:"4", secs:[
+  ["예루살렘행",["요7:1-10, 눅17:11-19, 눅9:51-10:16(마8:19-22)"]],
+  ["초막절, 유대",["요7:11-53, 요8장, 눅10:17-11:13, 요9장, 요10:1-21"]],
+  ["수전절",["요10:22-42, 요11장"]],
+  ["베레아 사역",[
+   "마19:1-20:16, 눅13:10-18:30(막10:1-31), 마20:17-28(막10:32-45,눅18:31-34), 마20:29-34",
+   "눅18:35-19:27(막10:46-52), 요12:1-11(마26:6-13,막14:3-9)"]],
+  ["예루살렘 입성",["눅19:28-44(막11:1-11,마21:1-11,요12:12-19), 막11:12-25(마21:12-22,눅19:45-48)"]],
+  ["화요 신학논쟁",["마21:23-23:39(막11:27-12:44,눅20:1-21:4)"]]
+ ]},
+ {w:"5", secs:[
+  ["감람산 강론",[
+   "마24-25장(막13:1-37,눅17:20-37,눅21:5-38), 요12:20-50, 마26:1-5",
+   "마26:14-16(눅22:1-6,막14:1-2,막14:10-11), 요13:1-30(눅22:7-30,막14:12-25,마26:17-29)"]],
+  ["다락방·포도나무 강론",["요13:31-14:31(다락방강론), 요15-16장(포도나무강론)"]],
+  ["대제사장적 기도",["요17장, 눅22:31-71, 마26:30-27:2, 막14:26-72, 요18:1-27, 마27:3-10"]],
+  ["심문, 처형",["눅23:1-56, 막15:1-47, 마27:11-66, 요18:28-19:42"]]
+ ]},
+ {w:"6", secs:[
+  ["부활",["요20:1-31, 눅24:1-49, 막16:1-18, 마28:1-15, 요21:1-25"]],
+  ["사도행전으로 연결",["행1:1-11, 마28:16-20, 막16:19-20, 눅24:50-53, 행1:12-12:25"]],
+  ["1차 여행, 총회",["행13:1-15:35"]]
+ ]},
+ {w:"7", secs:[
+  ["2차 선교여행",["행15:36-18:17, 살전, 살후, 갈, 행18:18-22"]],
+  ["3차 선교여행",["행18:23-19:22, 고전, 행19:23-20:2a"]]
+ ]},
+ {w:"8", secs:[["에베소 떠난 후",["고후, 행20:2b-3a, 롬"]]]},
+ {w:"9", secs:[["예루살렘행, 감옥",["행20:3b-28장, 골, 몬, 엡, 빌"]]]},
+ {w:"10", secs:[["예루살렘행, 감옥",["딤전, 딛, 딤후"]]]},
+ {w:"11", secs:[["공동서신, 계시록",["약, 유, 벧전후, 히"]]]},
+ {w:"12", secs:[["공동서신, 계시록",["요일, 요이, 요삼, 계"]]]}
+]
+};
+
+const HINTS = {
+  ot: "구절을 누르면 읽음 체크되고, 점선 칸은 연결된 관련 구절입니다. 옆 회색 글씨는 핵심 요약이며, 오른쪽 책 아이콘을 누르면 대한성서공회 본문과 읽기 범위가 상단에 표시됩니다.",
+  nt: "굵은 칸이 본 구절, 점선 칸이 괄호 속 병행구절입니다. 구절을 누르면 체크되고, 소제목 옆 '모두 읽음'으로 한꺼번에 체크할 수 있습니다. 오른쪽 책 아이콘을 누르면 본문이 열립니다."
+};
+
+// 괄호 밖 쉼표로만 나누기
+function splitTop(s){const out=[];let d=0,cur="";for(const ch of s){if(ch==="(")d++;if(ch===")")d--;if(ch===","&&d===0){out.push(cur);cur="";}else cur+=ch;}if(cur.trim())out.push(cur);return out.map(x=>x.trim()).filter(Boolean);}
+// 성경 구절 형태인지 판별 (예: 마3:1-12, 시34, 56편, 11-12장, 눅3:23b-38)
+// 괄호 안이 전부 구절이면 병행 구절(체크칸), 하나라도 설명문이면 전체를 텍스트 메모로 처리
+const REF_PART=/^(?:(?:삼상|삼하|왕상|왕하|대상|대하|요일|요이|요삼|고전|고후|살전|살후|딤전|딤후|벧전후|벧전|벧후|창|출|레|민|신|수|삿|룻|스|느|에|욥|시|잠|전|아|사|렘|애|겔|단|호|욜|암|옵|욘|미|나|합|습|학|슥|말|마|막|눅|요|행|롬|갈|엡|빌|골|딛|몬|히|약|유|계)\s*)?\d+(?::\d+)?[ab]?(?:\s*-\s*\d+(?::\d+)?[ab]?)?\s*(?:장|절|편)?$/;
+// 책 이름+숫자로 시작하면 다른 본문을 가리키는 병행 구절로 인정 (예: 왕하18:13-20:19의 배경)
+const BK_START=/^(?:삼상|삼하|왕상|왕하|대상|대하|요일|요이|요삼|고전|고후|살전|살후|딤전|딤후|벧전후|벧전|벧후|창|출|레|민|신|수|삿|룻|스|느|에|욥|시|잠|전|아|사|렘|애|겔|단|호|욜|암|옵|욘|미|나|합|습|학|슥|말|마|막|눅|요|행|롬|갈|엡|빌|골|딛|몬|히|약|유|계)\s*\d/;
+function parseItem(s){
+  const i=s.indexOf("(");const main=(i<0?s:s.slice(0,i)).trim();
+  const pars=[];const notes=[];
+  for(const m of s.matchAll(/\(([^)]*)\)/g)){
+    const inner=m[1].trim();
+    const parts=inner.split(",").map(p=>p.trim()).filter(Boolean);
+    if(parts.length&&parts.every(p=>REF_PART.test(p)||BK_START.test(p))) pars.push(...parts);
+    else if(inner) notes.push(inner);
+  }
+  return {main,pars,note:notes.join(" / ")};
+}
+
+// ── 성경 본문 링크 (대한성서공회) : 새번역(기본) 또는 개역개정 ──
+const VERS={SAENEW:"새번역",GAE:"개역개정"};
+const BOOKS={
+  "창":"gen","출":"exo","레":"lev","민":"num","신":"deu","수":"jos","삿":"jdg","룻":"rut",
+  "삼상":"1sa","삼하":"2sa","왕상":"1ki","왕하":"2ki","대상":"1ch","대하":"2ch",
+  "스":"ezr","느":"neh","에":"est","욥":"job","시":"psa","잠":"pro","전":"ecc","아":"sng",
+  "사":"isa","렘":"jer","애":"lam","겔":"ezk","단":"dan","호":"hos","욜":"jol","암":"amo",
+  "옵":"oba","욘":"jon","미":"mic","나":"nam","합":"hab","습":"zep","학":"hag","슥":"zec","말":"mal",
+  "마":"mat","막":"mrk","눅":"luk","요":"jhn","행":"act","롬":"rom","고전":"1co","고후":"2co",
+  "갈":"gal","엡":"eph","빌":"php","골":"col","살전":"1th","살후":"2th","딤전":"1ti","딤후":"2ti",
+  "딛":"tit","몬":"phm","히":"heb","약":"jas","벧전":"1pe","벧후":"2pe","요일":"1jn","요이":"2jn",
+  "요삼":"3jn","유":"jud","계":"rev"
+};
+const BK_RE=/^(삼상|삼하|왕상|왕하|대상|대하|요일|요이|요삼|고전|고후|살전|살후|딤전|딤후|벧전후|벧전|벧후|창|출|레|민|신|수|삿|룻|스|느|에|욥|시|잠|전|아|사|렘|애|겔|단|호|욜|암|옵|욘|미|나|합|습|학|슥|말|마|막|눅|요|행|롬|갈|엡|빌|골|딛|몬|히|약|유|계)(\d+)?(?::(\d+))?/;
+
+const BOOK_NUM={
+  "gen":1,"exo":2,"lev":3,"num":4,"deu":5,"jos":6,"jdg":7,"rut":8,
+  "1sa":9,"2sa":10,"1ki":11,"2ki":12,"1ch":13,"2ch":14,
+  "ezr":15,"neh":16,"est":17,"job":18,"psa":19,"pro":20,"ecc":21,"sng":22,
+  "isa":23,"jer":24,"lam":25,"ezk":26,"dan":27,"hos":28,"jol":29,"amo":30,
+  "oba":31,"jon":32,"mic":33,"nam":34,"hab":35,"zep":36,"hag":37,"zec":38,"mal":39,
+  "mat":40,"mrk":41,"luk":42,"jhn":43,"act":44,"rom":45,"1co":46,"2co":47,
+  "gal":48,"eph":49,"php":50,"col":51,"1th":52,"2th":53,"1ti":54,"2ti":55,
+  "tit":56,"phm":57,"heb":58,"jas":59,"1pe":60,"2pe":61,"1jn":62,"2jn":63,
+  "3jn":64,"jud":65,"rev":66
+};
+function bsUrl(code,chap,sec){return `https://www.bskorea.or.kr/bible/korbibReadpage.php?version=${VERS[prefs.ver]?prefs.ver:"SAENEW"}&book=${code}&chap=${chap}`+(sec?`&sec=${sec}`:"");}
+function hbUrl(code,chap,sec){const v=VERS[prefs.ver]?prefs.ver:"SAENEW";const n=BOOK_NUM[code];return n?`https://www.holybible.or.kr/B_${v}/cgi/bibleftxt.php?VR=${v}&VL=${n}&CN=${chap}&CV=99${sec?`#s${sec}`:""}`:bsUrl(code,chap,sec);}
+function linksFor(t){
+  const m=t.match(BK_RE);if(!m)return [];
+  const chap=m[2]||1, sec=m[3]||"";
+  if(m[1]==="벧전후")return [{u:bsUrl("1pe",1),l:"전"},{u:bsUrl("2pe",1),l:"후"}];
+  return [{u:bsUrl(BOOKS[m[1]],chap,sec),l:""}];
+}
+const FULL={
+  "창":"창세기","출":"출애굽기","레":"레위기","민":"민수기","신":"신명기","수":"여호수아","삿":"사사기","룻":"룻기",
+  "삼상":"사무엘상","삼하":"사무엘하","왕상":"열왕기상","왕하":"열왕기하","대상":"역대상","대하":"역대하",
+  "스":"에스라","느":"느헤미야","에":"에스더","욥":"욥기","시":"시편","잠":"잠언","전":"전도서","아":"아가",
+  "사":"이사야","렘":"예레미야","애":"예레미야애가","겔":"에스겔","단":"다니엘","호":"호세아","욜":"요엘","암":"아모스",
+  "옵":"오바댜","욘":"요나","미":"미가","나":"나훔","합":"하박국","습":"스바냐","학":"학개","슥":"스가랴","말":"말라기",
+  "마":"마태복음","막":"마가복음","눅":"누가복음","요":"요한복음","행":"사도행전","롬":"로마서","고전":"고린도전서","고후":"고린도후서",
+  "갈":"갈라디아서","엡":"에베소서","빌":"빌립보서","골":"골로새서","살전":"데살로니가전서","살후":"데살로니가후서","딤전":"디모데전서","딤후":"디모데후서",
+  "딛":"디도서","몬":"빌레몬서","히":"히브리서","약":"야고보서","벧전":"베드로전서","벧후":"베드로후서","요일":"요한일서","요이":"요한이서",
+  "요삼":"요한삼서","유":"유다서","계":"요한계시록"
+};
+const CHAPS={
+  "창":50,"출":40,"레":27,"민":36,"신":34,"수":24,"삿":21,"룻":4,"삼상":31,"삼하":24,"왕상":22,"왕하":25,"대상":29,"대하":36,
+  "스":10,"느":13,"에":10,"욥":42,"시":150,"잠":31,"전":12,"아":8,"사":66,"렘":52,"애":5,"겔":48,"단":12,"호":14,"욜":3,"암":9,
+  "옵":1,"욘":4,"미":7,"나":3,"합":3,"습":3,"학":2,"슥":14,"말":4,
+  "롬":16,"고전":16,"고후":13,"갈":6,"엡":6,"빌":4,"골":4,"살전":5,"살후":3,"딤전":6,"딤후":4,"딛":3,"몬":1,"히":13,"약":5,"벧전":5,"벧후":3,"요일":5,"요이":1,"요삼":1,"유":1,"계":22
+};
+
+function rangeInfo(t){
+  const m=t.match(/^(삼상|삼하|왕상|왕하|대상|대하|요일|요이|요삼|고전|고후|살전|살후|딤전|딤후|벧전후|벧전|벧후|창|출|레|민|신|수|삿|룻|스|느|에|욥|시|잠|전|아|사|렘|애|겔|단|호|욜|암|옵|욘|미|나|합|습|학|슥|말|마|막|눅|요|행|롬|갈|엡|빌|골|딛|몬|히|약|유|계)(.*)$/);
+  if(!m)return null;
+  const bk=m[1],r=m[2];
+  const v=x=>x.endsWith("a")?`${x.slice(0,-1)}절 앞부분`:x.endsWith("b")?`${x.slice(0,-1)}절 중간`:`${x}절`;
+  if(bk==="벧전후")return {book:"베드로전서 · 베드로후서",from:"베드로전서 1장 1절",to:"베드로후서 3장 끝",note:"두 권을 모두 읽어요"};
+  const book=FULL[bk];
+  if(r==="")return {book,from:"1장 1절",to:CHAPS[bk]>1?`${CHAPS[bk]}장 끝`:"끝",note:`책 전체 (${CHAPS[bk]}장)`};
+  let x;
+  if(x=r.match(/^(\d+)[장편]$/))return {book,from:`${x[1]}${bk==="시"?"편":"장"} 1절`,to:`${x[1]}${bk==="시"?"편":"장"} 끝`,note:`한 ${bk==="시"?"편":"장"} 전체`};
+  if(x=r.match(/^(\d+)-(\d+)[장편]$/))return {book,from:`${x[1]}${bk==="시"?"편":"장"} 1절`,to:`${x[2]}${bk==="시"?"편":"장"} 끝`,note:`${x[2]-x[1]+1}개 ${bk==="시"?"편":"장"} 전체`};
+  if(x=r.match(/^(\d+):(\d+[ab]?)-(\d+)장$/))return {book,from:`${x[1]}장 ${v(x[2])}`,to:`${x[3]}장 끝`};
+  if(x=r.match(/^(\d+):(\d+[ab]?)-(\d+):(\d+[ab]?)$/))return {book,from:`${x[1]}장 ${v(x[2])}`,to:`${x[3]}장 ${v(x[4])}`,note:"장이 넘어가요"};
+  if(x=r.match(/^(\d+):(\d+[ab]?)-(\d+[ab]?)$/))return {book,from:`${x[1]}장 ${v(x[2])}`,to:`${x[1]}장 ${v(x[3])}`};
+  if(x=r.match(/^(\d+):(\d+[ab]?)$/))return {book,from:`${x[1]}장 ${v(x[2])}`,to:`${x[1]}장 ${v(x[2])}`,note:"한 절만"};
+  return null;
+}
+const ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2z"/><path d="M22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg>';
+
+// ── 구약 / 신약 데이터 모델 빌드 ──
+function buildData(planArr){
+  const MODEL=[], ALL=[];
+  const off=planArr.filter(x=>x.pre).length;   // 0주차(사전 챕터) 개수: 기존 id 번호를 밀지 않기 위함
+  planArr.forEach((wk,wi)=>{
+    const key=wk.pre?"z"+wi:wi-off;
+    const W={w:wk.w,tag:wk.tag||"",secs:[],ids:[]};
+    wk.secs.forEach(([label,rows],si)=>{
+      const S={label,groups:[],ids:[]};
+      let gi=0;
+      rows.forEach(r=>splitTop(r).forEach(item=>{
+        const {main,pars,note}=parseItem(item);
+        const base=`w${key}s${si}g${gi++}`;
+        const G={note,refs:[{id:base+"m",t:main,par:false}].concat(pars.map((p,k)=>({id:base+"p"+k,t:p,par:true})))};
+        G.refs.forEach(x=>{x.w=W.w;x.sec=label;x.G=G;S.ids.push(x.id);W.ids.push(x.id);ALL.push(x);});
+        S.groups.push(G);
+      }));
+      W.secs.push(S);
+    });
+    MODEL.push(W);
+  });
+  return {MODEL, ALL};
+}
+
+const DATA = {
+  ot: buildData(PLANS.ot),
+  nt: buildData(PLANS.nt)
+};
+
+// ── 상태 관리 (구약/신약 독립 저장, 기존 키 호환) ──
+const LS_KEYS = { ot: "ot10-progress-v1", nt: "nt12-progress-v1" };
+const LSP = "bible-read-prefs-v1";
+const states = { ot: {done:{},t:0}, nt: {done:{},t:0} };
+["ot","nt"].forEach(k=>{
+  try{const v=JSON.parse(localStorage.getItem(LS_KEYS[k])||"null");if(v&&v.done)states[k]=v;}catch(e){}
+});
+
+let prefs={ver:"SAENEW", tab:"ot"};
+try{
+  const oldNt=JSON.parse(localStorage.getItem("nt12-prefs-v1")||"null");
+  const oldOt=JSON.parse(localStorage.getItem("ot10-prefs-v1")||"null");
+  if(oldNt&&oldNt.ver)prefs.ver=oldNt.ver;
+  if(oldOt&&oldOt.ver)prefs.ver=oldOt.ver;
+  Object.assign(prefs,JSON.parse(localStorage.getItem(LSP)||"{}"));
+}catch(e){}
+
+let curTab = ["ot","nt","guide"].includes(prefs.tab) ? prefs.tab : "ot";
+const planTab = () => curTab === "nt" ? "nt" : "ot";
+const curData = () => DATA[planTab()];
+const curState = () => states[planTab()];
+const saveLocal = () => { try{localStorage.setItem(LS_KEYS[planTab()],JSON.stringify(curState()));}catch(e){} };
+const savePrefs = () => { try{localStorage.setItem(LSP,JSON.stringify(prefs));}catch(e){} };
+
+// ── 렌더 ──
+const app=document.getElementById("app");
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function firstUndone(t=planTab()){return DATA[t].ALL.find(r=>!states[t].done[r.id]);}
+function firstUndoneWeek(t=planTab()){const r=firstUndone(t);if(!r)return 0;const i=DATA[t].MODEL.findIndex(W=>W.ids.includes(r.id));return i<0?0:i;}
+
+function updateBadgesAndHeader(){
+  // 상단 탭 뱃지 (구약 %, 신약 %)
+  ["ot","nt"].forEach(t=>{
+    const all=DATA[t].ALL, st=states[t];
+    const doneCnt=all.filter(r=>st.done[r.id]).length;
+    const pct=Math.round(all.length?doneCnt/all.length*100:0);
+    document.getElementById("badge-"+t).textContent=pct+"%";
+  });
+  // 우측 상단 미터: 사용법 탭일 땐 전체 통합 진도율, 구약/신약 탭일 땐 해당 성경 진도율 표시
+  if(curTab==="guide"){
+    const totAll=DATA.ot.ALL.length+DATA.nt.ALL.length;
+    const totDone=DATA.ot.ALL.filter(r=>states.ot.done[r.id]).length+DATA.nt.ALL.filter(r=>states.nt.done[r.id]).length;
+    const pct=Math.round(totAll?totDone/totAll*100:0);
+    document.getElementById("pct").textContent=pct+"%";
+    document.getElementById("cnt").textContent=`전체 ${totDone} / ${totAll} 읽음`;
+    document.getElementById("totbar").style.width=pct+"%";
+    document.getElementById("ring").style.setProperty("--p",pct+"%");
+  }else{
+    const {ALL}=curData(), st=curState();
+    const a=ALL.filter(r=>st.done[r.id]).length, b=ALL.length;
+    const pct=Math.round(b?a/b*100:0);
+    document.getElementById("pct").textContent=pct+"%";
+    document.getElementById("cnt").textContent=`${a} / ${b} 읽음`;
+    document.getElementById("totbar").style.width=(b?a/b*100:0)+"%";
+    document.getElementById("ring").style.setProperty("--p",pct+"%");
+    // 다음 읽을 곳 카드
+    const nx=firstUndone(), tb=document.getElementById("todayBtn");
+    document.getElementById("todayRef").textContent=nx?(nx.t||"-"):"모두 읽었어요 🎉";
+    document.getElementById("todayWhere").textContent=nx?`${nx.w}주차 · ${nx.sec}`:(planTab()==="nt"?"신약 통독 완주":"구약 통독 완주");
+    tb.hidden=!nx;
+  }
+}
+
+function build(){
+  const t=planTab();
+  const {MODEL}=DATA[t];
+  const firstOpen=firstUndoneWeek(t);
+  document.getElementById("planHint").textContent=HINTS[t];
+  document.getElementById("reset").textContent=(t==="ot"?"구약":"신약")+" 체크 초기화";
+  document.getElementById("expand").textContent="모두 펼치기";
+  if(!document.getElementById("move").hidden){
+    document.getElementById("myCode").value=makeCode();
+  }
+  app.innerHTML=MODEL.map((W,wi)=>{
+    const themes=(W.tag?W.tag+" · ":"")+[...new Set(W.secs.map(s=>s.label))].join(" · ");
+    const open=wi===firstOpen;
+    return `<details class="week" data-w="${wi}" ${open?"open":""}>
+      <summary><div class="wk">${W.w}<span>주</span></div>
+        <div class="wsum"><div class="themes">${esc(themes)}</div><div class="bar"><i></i></div></div>
+        <div class="wcount"></div><div class="chev"></div></summary>
+      ${W.secs.map((S,si)=>`<section class="sec"><h3><span class="ttl">${esc(S.label)}</span><small></small><button type="button" class="secall" data-w="${wi}" data-s="${si}">모두 읽음</button></h3><div class="items">
+        ${S.groups.map(G=>`<div class="group${G.refs.length>1?" has-par":""}">
+          ${G.refs.map(r=>`<span class="pair${r.par?" par":""}" data-pid="${r.id}"><button type="button" class="ref${r.par?" par":""}" data-id="${r.id}" aria-pressed="false" title="${(()=>{const i=rangeInfo(r.t);return i?esc(i.book+" "+i.from+" ~ "+i.to):""})()}"><span class="box"></span>${esc(r.t)}</button>${linksFor(r.t).map((k,ki)=>`<a class="go" data-for="${r.id}" data-k="${ki}" href="${k.u}" target="_blank" rel="noopener" title="${esc(r.t)} 본문 열기" aria-label="${esc(r.t)} ${k.l} 본문 열기">${k.l||ICON}</a>`).join("")}</span>`).join("")}
+          ${G.note?`<span class="note">${esc(G.note)}</span>`:""}
+        </div>`).join("")}
+      </div></section>`).join("")}
+    </details>`;
+  }).join("");
+  refresh();
+}
+
+function refresh(){
+  const t=planTab();
+  const {MODEL}=DATA[t], st=states[t];
+  const nxt=firstUndone(t);
+  const curWi=nxt?MODEL.findIndex(W=>W.ids.includes(nxt.id)):-1;
+  app.querySelectorAll(".ref").forEach(b=>{
+    const d=!!st.done[b.dataset.id];
+    b.classList.toggle("done",d);
+    b.setAttribute("aria-pressed",d);
+    b.classList.toggle("next",!!nxt&&b.dataset.id===nxt.id);
+    b.parentElement.classList.toggle("done",d);
+  });
+  const cnt=ids=>[ids.filter(id=>st.done[id]).length,ids.length];
+  MODEL.forEach((W,wi)=>{
+    const el=app.querySelector(`details[data-w="${wi}"]`);if(!el)return;
+    const [a,b]=cnt(W.ids);
+    el.querySelector(".wcount").textContent=`${a}/${b}`;
+    el.querySelector(".bar i").style.width=(b?a/b*100:0)+"%";
+    el.classList.toggle("complete",a===b&&b>0);
+    el.classList.toggle("current",wi===curWi);
+    el.querySelectorAll(".sec").forEach((s,si)=>{
+      const [x,y]=cnt(W.secs[si].ids);
+      s.querySelector("h3 small").textContent=`${x}/${y}`;
+      const all=x===y&&y>0;
+      s.classList.toggle("complete",all);
+      s.querySelector(".secall").textContent=all?"모두 해제":"모두 읽음";
+    });
+  });
+  updateBadgesAndHeader();
+}
+
+// 탭 전환
+function switchTab(tab){
+  curTab=tab;
+  prefs.tab=tab;
+  savePrefs();
+  document.querySelectorAll(".tab").forEach(b=>{
+    const on=b.dataset.tab===tab;
+    b.classList.toggle("active",on);
+    b.setAttribute("aria-selected",on);
+  });
+  const isGuide=(tab==="guide");
+  document.getElementById("planSection").hidden=isGuide;
+  document.getElementById("guideSection").hidden=!isGuide;
+  if(isGuide){
+    updateBadgesAndHeader();
+  }else{
+    build();
+  }
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+document.getElementById("todayBtn").onclick=()=>document.getElementById("readBtn").click();
+
+// 스크롤하면 제목 줄을 접고 탭만 고정 (레이아웃 높이는 그대로라 화면이 튀지 않음)
+(function(){
+  const hdr=document.querySelector("header.top"), inner=hdr.querySelector(".top-inner");
+  let compact=false, collapse=60;
+  function measure(){
+    collapse=inner.offsetHeight+12;
+    hdr.style.setProperty("--collapse",collapse+"px");
+    document.documentElement.style.setProperty("--sp",(hdr.offsetHeight-(compact?collapse:0)+8)+"px");
+  }
+  function onScroll(){
+    const y=window.scrollY;
+    if(!compact&&y>90)compact=true;else if(compact&&y<30)compact=false;else return;
+    hdr.classList.toggle("compact",compact);measure();
+  }
+  window.addEventListener("scroll",onScroll,{passive:true});
+  window.addEventListener("resize",measure);
+  window.addEventListener("load",measure);
+  measure();
+})();
+
+function armed(btn,label){
+  if(btn.dataset.armed==="1"){clearTimeout(btn._t);btn.dataset.armed="";return true;}
+  btn.dataset.armed="1";btn._orig=btn.textContent;btn.textContent=label;btn.classList.add("armed");
+  btn._t=setTimeout(()=>{btn.dataset.armed="";btn.classList.remove("armed");btn.textContent=btn._orig;},3000);
+  return false;
+}
+function countActive(){
+  try{
+    if(localStorage.getItem("bible-read-active"))return;
+    if(!window.goatcounter||!goatcounter.count)return;
+    goatcounter.count({path:"active-user",title:"실사용자 (처음 체크)",event:true});
+    localStorage.setItem("bible-read-active","1");
+  }catch(e){}
+}
+function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.hidden=false;clearTimeout(t._t);t._t=setTimeout(()=>t.hidden=true,2500);}
+
+app.addEventListener("click",e=>{
+  const {MODEL}=curData(), st=curState();
+  const sa=e.target.closest(".secall");
+  if(sa){
+    const ids=MODEL[+sa.dataset.w].secs[+sa.dataset.s].ids;
+    const allDone=ids.every(id=>st.done[id]);
+    if(allDone){if(!armed(sa,"한 번 더 누르면 해제"))return;sa.classList.remove("armed");ids.forEach(id=>delete st.done[id]);}
+    else{const now=Date.now();ids.forEach(id=>{if(!st.done[id])st.done[id]=now;});countActive();}
+    st.t=Date.now();saveLocal();refresh();return;
+  }
+  const b=e.target.closest(".ref");if(!b)return;
+  const id=b.dataset.id;
+  if(st.done[id])delete st.done[id];else{st.done[id]=Date.now();countActive();}
+  st.t=Date.now();saveLocal();refresh();
+});
+
+document.getElementById("expand").onclick=e=>{
+  const ds=[...app.querySelectorAll("details.week")];const anyClosed=ds.some(d=>!d.open);
+  ds.forEach(d=>d.open=anyClosed);e.target.textContent=anyClosed?"모두 접기":"모두 펼치기";
+};
+document.getElementById("reset").onclick=e=>{
+  const t=planTab(), label=t==="ot"?"구약":"신약";
+  const btn=e.currentTarget;if(!armed(btn,`한 번 더 누르면 ${label} 기록이 지워집니다`))return;
+  btn.classList.remove("armed");btn.textContent=`${label} 체크 초기화`;
+  states[t]={done:{},t:Date.now()};saveLocal();refresh();
+};
+
+// 초기 진입
+switchTab(curTab);
+
+// 번역본 선택
+function markVer(){document.querySelectorAll(".vbtn").forEach(b=>{const on=b.dataset.ver===(VERS[prefs.ver]?prefs.ver:"SAENEW");b.classList.toggle("on",on);b.setAttribute("aria-checked",on);});}
+document.querySelectorAll(".vbtn").forEach(b=>b.onclick=()=>{
+  if(prefs.ver===b.dataset.ver)return;
+  prefs.ver=b.dataset.ver;savePrefs();markVer();
+  const open=[...document.querySelectorAll("details.week")].map(d=>d.open);
+  build();document.querySelectorAll("details.week").forEach((d,i)=>d.open=open[i]);
+  toast(`${VERS[prefs.ver]}으로 열려요`);
+});
+markVer();
+
+// ── 기록 코드 (구약: OT-, 신약: NT-) ──
+function makeCode(){
+  const t=planTab(), {ALL}=DATA[t], st=states[t];
+  const bytes=new Uint8Array(Math.ceil(ALL.length/8));
+  ALL.forEach((r,i)=>{if(st.done[r.id])bytes[i>>3]|=1<<(i&7);});
+  const prefix=t==="ot"?"OT-":"NT-";
+  return prefix+btoa(String.fromCharCode(...bytes)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function readCode(c){
+  c=c.trim();
+  let target=planTab();
+  if(/^OT-/i.test(c)){target="ot";c=c.slice(3);}
+  else if(/^NT-/i.test(c)){target="nt";c=c.slice(3);}
+  c=c.replace(/-/g,"+").replace(/_/g,"/");
+  const {ALL}=DATA[target];
+  const bin=atob(c+"===".slice((c.length+3)%4));
+  if(bin.length!==Math.ceil(ALL.length/8))throw 0;
+  const done={},now=Date.now();
+  ALL.forEach((r,i)=>{if(bin.charCodeAt(i>>3)&(1<<(i&7)))done[r.id]=now;});
+  return {target,done};
+}
+async function copyText(text,input){
+  try{await navigator.clipboard.writeText(text);return true;}
+  catch(e){if(input){input.focus();input.select();try{return document.execCommand("copy");}catch(_){}}return false;}
+}
+
+// ── 본문 보기: 대한성서공회 페이지 뷰어 ──
+function pagesFor(t){
+  const m=t.match(BK_RE);if(!m)return [];
+  const u=(c,ch,sec)=>bsUrl(c,ch,sec);
+  const range=(code,a,b,sec,name)=>{const out=[];for(let c=a;c<=b;c++)out.push({u:u(code,c,c===a?sec:""),eu:hbUrl(code,c,c===a?sec:""),lab:(name?name+" ":"")+c+"장"});return out;};
+  if(m[1]==="벧전후")return range("1pe",1,5,"","베드로전서").concat(range("2pe",1,3,"","베드로후서"));
+  const code=BOOKS[m[1]],r=t.slice(m[1].length);let x;
+  if(r==="")return range(code,1,CHAPS[m[1]]||1,"");
+  if(x=r.match(/^(\d+)[장편]$/))return range(code,+x[1],+x[1],"");
+  if(x=r.match(/^(\d+)-(\d+)[장편]$/))return range(code,+x[1],+x[2],"");
+  if(x=r.match(/^(\d+):(\d+)[ab]?-(\d+)장$/))return range(code,+x[1],+x[3],x[2]);
+  if(x=r.match(/^(\d+):(\d+)[ab]?-(\d+):\d+[ab]?$/))return range(code,+x[1],+x[3],x[2]);
+  if(x=r.match(/^(\d+):(\d+)/))return range(code,+x[1],+x[1],x[2]);
+  return [];
+}
+const VW=id=>document.getElementById(id);
+let vwRef=null,vwPages=[],vwI=0,vwFromReader=false,vwK=0;
+function listenUrl(r,k){
+  const m=r.t.match(BK_RE);if(!m)return "";
+  let book,chap;
+  if(m[1]==="벧전후"){book=k===1?"베드로후서":"베드로전서";chap=1;}
+  else{book=FULL[m[1]];const ps=pagesFor(r.t);chap=+ps[0].u.match(/chap=(\d+)/)[1];}
+  return "https://www.youtube.com/results?search_query="+encodeURIComponent(`공동체성경읽기 드라마바이블 ${book} ${chap}${book==="시편"?"편":"장"}`);
+}
+function vwSetMode(){
+  const p=vwPages[vwI];
+  VW("vwFrame").src=p.eu||p.u;VW("vwExt").href=p.u;
+  VW("vwListen").href=listenUrl(vwRef,vwK);
+}
+function vwOpen(r,k,fromReader){
+  vwRef=r;vwFromReader=!!fromReader;vwK=k||0;
+  vwPages=pagesFor(r.t);
+  if(!vwPages.length){window.open(linksFor(r.t)[k||0].u,"_blank");return;}
+  vwI=0;
+  if(r.t==="벧전후"&&k===1)vwI=5;
+  const ri=rangeInfo(r.t), st=curState();
+  VW("vwRef").textContent=(r.par?"병행 · ":"")+r.t+" · "+(VERS[prefs.ver]||"새번역");
+  VW("vwRange").innerHTML=ri?`${esc(ri.from)}부터 <b>${esc(ri.to)}까지</b>`:"";
+  VW("vwDone").textContent=st.done[r.id]?"✓ 읽음":"다 읽음";
+  VW("viewer").hidden=false;document.body.classList.add("reading");vwSetMode();
+}
+function vwClose(){VW("viewer").hidden=true;VW("vwFrame").src="about:blank";if(RD("reader").hidden)document.body.classList.remove("reading");refresh();}
+VW("vwClose").onclick=vwClose;
+
+VW("vwDone").onclick=()=>{
+  const r=vwRef, st=curState();vwClose();
+  if(vwFromReader&&!RD("reader").hidden){RD("rdDone").click();return;}
+  if(!st.done[r.id]){st.done[r.id]=Date.now();st.t=Date.now();saveLocal();countActive();refresh();toast(`${r.t} 체크했어요.`);}
+};
+document.addEventListener("click",e=>{
+  const a=e.target.closest("a[data-for]");if(!a)return;
+  const r=curData().ALL.find(x=>x.id===a.dataset.for);if(!r)return;
+  e.preventDefault();vwOpen(r,+a.dataset.k,!!a.closest("#reader"));
+});
+
+// ── 순서대로 읽기 ──
+const RD=id=>document.getElementById(id);
+let rdIdx=0;
+function rdFirstUndone(){const {ALL}=curData(),st=curState();const i=ALL.findIndex(r=>!st.done[r.id]);return i<0?ALL.length-1:i;}
+function rdShow(){
+  const {ALL}=curData(), st=curState();
+  const r=ALL[rdIdx], done=!!st.done[r.id];
+  RD("rdWhere").textContent=`${planTab()==="ot"?"구약":"신약"} ${r.w}주 · ${r.sec}`;
+  RD("rdKind").textContent=r.par?"병행구절":"";
+  RD("rdRef").textContent=r.t;
+  RD("rdState").textContent=done?"✓ 읽음":"";
+  const ri=rangeInfo(r.t);
+  RD("rdRange").hidden=!ri;
+  if(ri)RD("rdRange").innerHTML=`<div class="bk">${esc(ri.book)}${ri.note?" · "+esc(ri.note):""}</div>
+    <div class="ln"><span>시작</span><b>${esc(ri.from)}</b></div>
+    <div class="ln end"><span>여기까지</span><b>${esc(ri.to)}</b></div>`;
+  RD("rdOpen").innerHTML=linksFor(r.t).map((k,ki)=>`<a data-for="${r.id}" data-k="${ki}" href="${k.u}" target="_blank" rel="noopener">${ICON}${k.l?(k.l==="전"?"베드로전서":"베드로후서"):"본문 열기"}</a>`).join("");
+  const g=r.G.refs;
+  RD("rdGroup").hidden=g.length<2;
+  RD("rdGroup").innerHTML=`<p>같은 사건을 다룬 구절</p><ul>${g.map(x=>`<li class="${x===r?"cur":""} ${st.done[x.id]?"ok":""}">${st.done[x.id]?"✓ ":""}${esc(x.t)}</li>`).join("")}</ul>`;
+  const n=ALL.filter(x=>st.done[x.id]).length;
+  RD("rdProg").textContent=`${rdIdx+1}번째 구절 · 전체 ${n}/${ALL.length} 읽음`;
+  RD("rdBar").style.width=(n/ALL.length*100)+"%";
+  RD("rdPrev").disabled=rdIdx===0;
+  const last=rdIdx===ALL.length-1;
+  RD("rdDone").textContent=done?(last?"완료":"다음 →"):(last?"다 읽음":"다 읽음, 다음 →");
+}
+function rdOpen(){rdIdx=rdFirstUndone();RD("reader").hidden=false;document.body.classList.add("reading");rdShow();RD("rdDone").focus();}
+function rdClose(){RD("reader").hidden=true;document.body.classList.remove("reading");refresh();}
+RD("readBtn").onclick=rdOpen;
+RD("rdClose").onclick=rdClose;
+RD("rdPrev").onclick=()=>{if(rdIdx>0){rdIdx--;rdShow();}};
+RD("rdDone").onclick=()=>{
+  const t=planTab(), {ALL}=DATA[t], st=states[t];
+  const r=ALL[rdIdx];
+  if(!st.done[r.id]){st.done[r.id]=Date.now();st.t=Date.now();saveLocal();countActive();}
+  const nxt=ALL.findIndex((x,i)=>i>rdIdx&&!st.done[x.id]);
+  if(nxt>=0){rdIdx=nxt;rdShow();}
+  else if(ALL.every(x=>st.done[x.id])){rdClose();toast(`${t==="ot"?"구약":"신약"} 성경을 모두 읽으셨어요! 🎉`);}
+  else if(rdIdx<ALL.length-1){rdIdx++;rdShow();}
+  else{rdShow();rdClose();}
+};
+document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!VW("viewer").hidden)vwClose();else if(!RD("reader").hidden)rdClose();});
+
+const moveEl=document.getElementById("move");
+document.getElementById("moveBtn").onclick=()=>{
+  moveEl.hidden=!moveEl.hidden;
+  if(!moveEl.hidden){document.getElementById("myCode").value=makeCode();moveEl.scrollIntoView({block:"nearest"});}
+};
+document.getElementById("copyCode").onclick=async()=>{
+  const inp=document.getElementById("myCode");inp.value=makeCode();
+  toast(await copyText(inp.value,inp)?"코드를 복사했어요. 새 브라우저에 붙여 넣으세요.":"코드를 길게 눌러 직접 복사해 주세요.");
+};
+document.getElementById("loadCode").onclick=e=>{
+  const v=document.getElementById("inCode").value;
+  if(!v.trim()){toast("받은 코드를 먼저 붙여 넣어 주세요.");return;}
+  let parsed;try{parsed=readCode(v);}catch(_){toast("코드가 올바르지 않아요. 다시 확인해 주세요.");return;}
+  const {target,done}=parsed;
+  const label=target==="ot"?"구약":"신약";
+  if(!armed(e.currentTarget,`한 번 더 누르면 ${label} 기록을 덮어씁니다`))return;
+  e.currentTarget.classList.remove("armed");e.currentTarget.textContent="불러오기";
+  states[target]={done,t:Date.now()};
+  try{localStorage.setItem(LS_KEYS[target],JSON.stringify(states[target]));}catch(_){}
+  if(curTab!==target)switchTab(target); else build();
+  document.getElementById("myCode").value=makeCode();document.getElementById("inCode").value="";
+  toast(`${label} 기록을 불러왔어요.`);
+};
+
+// ── 카카오톡 인앱 브라우저 → 외부 브라우저로 열기 ──
+if(/KAKAOTALK/i.test(navigator.userAgent)){
+  document.getElementById("kakao").hidden=false;
+  const ext="kakaotalk://web/openExternal?url="+encodeURIComponent(location.href);
+  document.getElementById("openExt").onclick=()=>{location.href=ext;};
+  document.getElementById("copyUrl").onclick=async()=>{toast(await copyText(location.href)?"주소를 복사했어요. 크롬이나 사파리에 붙여 넣으세요.":location.href);};
+  try{if(!sessionStorage.getItem("bible-read-ext")){sessionStorage.setItem("bible-read-ext","1");location.href=ext;}}catch(_){location.href=ext;}
+}
+</script>
+<script>window.goatcounter={no_onload:/KAKAOTALK/i.test(navigator.userAgent)};</script>
+<script data-goatcounter="https://delight97.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
