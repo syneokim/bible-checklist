@@ -233,6 +233,20 @@ body.reading{overflow:hidden}
 #vwFrame{flex:1;width:100%;border:0;background:#fff}
 .vw-foot{font-size:11px;color:var(--muted);text-align:center;padding:4px 8px;background:var(--paper);border-top:1px solid var(--line)}
 .vw-foot a{color:var(--olive);text-decoration:none;font-weight:500}
+/* 드라마 바이블 플레이어 */
+.db{flex:none;background:var(--paper);border-bottom:1px solid var(--line)}
+.db-bar{display:flex;align-items:center;gap:8px;max-width:760px;margin:0 auto;padding:6px 12px}
+.db-tog{flex:1;min-width:0;display:flex;align-items:center;gap:6px;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink);background:none;border:0;padding:4px 2px;cursor:pointer;text-align:left;line-height:1.2}
+.db-tog:hover{color:var(--olive)}
+.db-tog:focus-visible{outline:2px solid var(--olive);outline-offset:2px;border-radius:8px}
+.db-now{font-weight:500;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.db-chev{flex:none;color:var(--muted);font-size:11px;transition:transform .15s}
+.db-tog[aria-expanded="false"] .db-chev{transform:rotate(-90deg)}
+.db-ext{flex:none;font-size:12px;font-weight:600;color:var(--olive);text-decoration:none;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:var(--bg);white-space:nowrap;line-height:1.2}
+.db-ext:hover{border-color:var(--olive)}
+.db-player{display:flex;justify-content:center;padding:2px 10px 10px}
+.db-player[hidden]{display:none}
+#dbFrame{display:block;width:100%;max-width:390px;aspect-ratio:16/9;height:auto;border:0;border-radius:12px;background:#000;box-shadow:var(--btn-shadow)}
 @media (min-width:760px){
   .viewer{inset:20px;max-width:800px;margin:0 auto;border-radius:22px;overflow:hidden;
     box-shadow:0 24px 64px rgba(35,31,28,.24),0 0 0 1px var(--line);padding:0}
@@ -394,9 +408,9 @@ header.top.compact{top:calc(env(safe-area-inset-top,0px) - var(--collapse,60px))
         </div>
       </div>
       <ul class="g-list">
-        <li><b>체크하기:</b> 왼쪽의 <b>성경 구절 글씨</b>를 누르면 초록색으로 체크됩니다. 소제목 오른쪽의 <b>"모두 읽음"</b> 버튼을 누르면 해당 단락 전체가 한 번에 체크됩니다.</li>
+        <li><b>체크하기:</b> 왼쪽의 <b>성경 구절 글씨</b>를 누르면 테라코타색으로 체크됩니다. 소제목 오른쪽의 <b>"모두 읽음"</b> 버튼을 누르면 해당 단락 전체가 한 번에 체크됩니다.</li>
         <li><b>성경 본문 바로 읽기 (책 아이콘 📖):</b> 구절 오른쪽의 <b>책 아이콘</b>을 누르면 대한성서공회 성경 본문이 화면에 바로 열립니다. 상단 고정 바에서 <b>"몇 장 몇 절부터 어디까지 읽으면 되는지"</b> 계속 안내해 줍니다.</li>
-        <li><b>번역본 선택 & 오디오 성경:</b> 상단에서 <b>새번역 / 개역개정</b>을 언제든 바꿀 수 있으며, 본문 화면 상단의 <b>🎧 드라마바이블 듣기</b>를 누르면 유튜브 공동체성경읽기 오디오로 연결됩니다.</li>
+        <li><b>번역본 선택 & 오디오 성경:</b> 상단에서 <b>새번역 / 개역개정</b>을 언제든 바꿀 수 있으며, 본문 화면 상단의 <b>🎧 드라마 바이블 듣기</b> 플레이어에서 해당 책·장을 바로 들을 수 있고, <b>새 창 ↗</b>을 누르면 유튜브로 연결됩니다.</li>
       </ul>
     </div>
 
@@ -411,7 +425,7 @@ header.top.compact{top:calc(env(safe-area-inset-top,0px) - var(--collapse,60px))
         <button type="button" class="btn" onclick="switchTab('nt')">신약 통독 시작하기 →</button>
       </div>
     </div>
-    <p class="g-contact">버전 V1.5 · 최종 업데이트 2027.01.01<br>문의 사항: <a href="mailto:delight97@gmail.com">delight97@gmail.com</a></p>
+    <p class="g-contact">버전 V1.6 · 최종 업데이트 2027.01.01<br>문의 사항: <a href="mailto:delight97@gmail.com">delight97@gmail.com</a></p>
   </section>
 
   <div id="toast" role="status" hidden></div>
@@ -427,6 +441,17 @@ header.top.compact{top:calc(env(safe-area-inset-top,0px) - var(--collapse,60px))
           <a class="seg" id="vwListen" href="#" target="_blank" rel="noopener" title="유튜브에서 드라마바이블로 듣기">🎧 <span class="lbl-long">드라마바이블 </span>듣기</a>
           <button class="btn primary vw-done" id="vwDone">다 읽음</button>
         </div>
+      </div>
+    </div>
+    <div class="db" id="dbBox">
+      <div class="db-bar">
+        <button type="button" class="db-tog" id="dbToggle" aria-expanded="true" aria-controls="dbPlayer">
+          <span>🎧 드라마 바이블 듣기</span><span class="db-now" id="dbNow"></span><span class="db-chev" aria-hidden="true">▾</span>
+        </button>
+        <a class="db-ext" id="dbExt" href="#" target="_blank" rel="noopener">새 창 ↗</a>
+      </div>
+      <div class="db-player" id="dbPlayer">
+        <iframe id="dbFrame" title="드라마 바이블 플레이어" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
       </div>
     </div>
     <iframe id="vwFrame" title="성경 본문" referrerpolicy="no-referrer-when-downgrade"></iframe>
@@ -1742,6 +1767,114 @@ function pagesFor(t){
 }
 const VW=id=>document.getElementById(id);
 let vwRef=null,vwPages=[],vwI=0,vwFromReader=false,vwK=0;
+// ── 드라마 바이블 (공동체성경읽기 @PRS) 재생목록·장별 영상 ──
+const DB={
+창:{pl:"PLVcVykBcFZTTenG4FZnco9h4SnvWtNY0K",v:["2-2dyh2JysM","vNdRqyIpQ5I","NUpb4FpUvns","SNGB2drvSjQ","OqxL3WP92e8","Me_VfiLFlm4","1RIiMaOGCqc","JUUzb8Uzy6E","NQh7GnSzLOQ","RksdkGkZaLk","_acuQe_eV1U","E-_-F_mCpco","givNpbcz0sQ","uGenUAvjvLs","TeC6YwGdzmI","Tl6TU8NOWDY","8uR7Y21b-8k","tR-NNP0Hm8Q","iw4l3148wAs","UlrySXKv5gw","Nkjtyjwln3o","F76kgEwaTzg","Y6L9ToqAStQ","hT1-1_sZWKg","z2CJPqmX9o8","CWnQz9e1Bt0","ABqgVKSz56Q","R0NovTUoZs8","G4FwMUOUtGA","klFRGOSlSWY","3b7pZcF1AwA","ZCB942J7pmk","JvQMYWjWh8M","YD9pJqSwQxY","4cyNVjIb2Bk","fmuU-QGcMSw","COG2g-iyYTE","jMcvXjfmMbQ","q-d_TzB_JEw","z3sDorpdtYQ","0HWYNYAS3eQ","X19viDC4TbI","KveZtt0NVPo","9qyLTZCLlVg","-MGGBt-WYeM","roUskqbyJg4","Kp7iqkFk_wY","rUvUHJT24TM","PmwcRX9v_Nc","xCy4kKSbBwE"]},
+출:{pl:"PLVcVykBcFZTSYd6bRzCDIQ_6VUHS_V9zt",v:["Rqhc593IR4I","4ZngpfLe9d0","eNkUNKEiXI0","ERNmZyfT7SM","pULOgH9yGyU","04woOMIU1Bg","mPTMbcMIpmE","NBXssSreIDE","xRgqlA-7fB0","DA-SJ8qzIhc","N-0EdoWE-5Y","-cDyIfxNB2E","iiS3J__QNPY","oQdXE_W28lA","2XYvIXA591w","sAfuqysZOfI","O4WqGPjjYbU","UOLr59UzCUw","deMv_sISMy0","Atm5Fl61kio","QOFIQ4FKAvI","SoOI-Bf6E6Y","0Gtp8GLMBz8","k17eFmkpd7g","c22OYb820Jg","ScsCFgR4iC4","r5jZoVROlxc","BwNYR6IeiQU","6pIk7DTCtAY","1H4fomNBsF8","D2jUMvU9Tnc","d1GTM7RDQqY","4IxcroeWRD4","ZZe-0knN-G8","VD7aMZGY_WU","4Hox_a7oSCU","PL_mSNHmnmo","yc3L3NxyjoM","OFj2kBFcv2c","jhyKS-Q93oU"]},
+레:{pl:"PLVcVykBcFZTSCE8n84eAOIeblwEsYO3mU",v:["aCopYXwLcWM","ldSGRcf3eLA","kUMUGRAaTKM","KBAZqsZ43TI","QSHfZ_2eslI","pxIw-ikYoQc","fzaKQE7937U","JUkNJg-DMn8","1yJlB30IdYQ","jaMoLPveVnE","NOjLbJw4W_c","LNfBEzlIMzk","0M9GlwnEDM4","Vu-yVe855Lw","reO2DnsyrHo","A3i6JQ6znxM","F0quAFT3kNw","olExD5HjC3Y","k4QIg5DZEf0","4dHKJs67eng","5Q5PTgUTRCc","bYvpplicess","MdwbZH38j78","7DCQ2Y3Nzmo","z6IsfXvLe08","Qe5lMX24-lw","9Pa767BqNl0"]},
+민:{pl:"PLVcVykBcFZTSziL_7kuPXw6p2ffAw5w5p",v:["3s4ZeV-lTnM","c6hq6HMXDxg","o2pmnSf6YNg","5tAkpW0VcAI","Kg0riMvFuFw","E_80EyT6CgM","XuyBrOvlgTA","34LRwIxQyZY","xkGRSnWVZ4o","mTuBA_QCsz4","o43DP5Md-iI","_3g8-x1QmW0","3McW24ojAFo","8JTGt1Ws9DQ","AAiNBSRZ0zo","8j8LRw8MpZM","uGwjuPOTQm8","eCio9CDsWl4","hSQ46FztGW4","IkAyqOAJCTk","K3zdGJ34a6w","iRBLYE5rOFk","fOyh68B9nII","E6A-cOx0d0Y","JwOOeah1dmo","8a9O9IMC3rI","2VpJaLgH0zg","tDIHd6kiOf8","cZ_XRWgAxvg","c0Isv8s-qU4","U2mgX3PrM6A","MAdyfeRsVIg","HNy-Et8IHAY","v0MOq1ouAPU","CeuypOCweaA","ev_1sozhm2M"]},
+신:{pl:"PLVcVykBcFZTSV6QhnTDu38DJkI0S38mrE",v:["oK-V-ArPgpE","YTlffsQ9s1Q","9zDDv6tmCsE","vgu8rxKjB-4","MfEbn3T7-7o","7IvGIcbJ9b0","CNAMWRkxg9A","3cdegfNQ01Y","RKi3xwnfy1M","vYElv6BoGgc","5NY1Vt4xjMs","cOhdA4Z7280","PlcDQzu45d8","DaLlQc-BTdM","WXvQXu-CXrY","UBx3ZZ_ad4M","pLhGxiIf57I","5Ou7ePdS1Rc","FYA9U2wmGGo","tP8qjGYaeS4","mpAeEEfFZRA","eAZRbxfExVQ","Eg64VlpHq0Y","8YPpkr4nIOI","hZ_NHEkRkGw","aRsGFzUDw5s","pEaL9P-UP4g","YkTrDR1jAIQ","8_HoNvSTZWY","WmQGcXxcR18","AtlA1mlNWVI","1BvEAUPcRvI","18dJNDYl-54","Z3J9y6zcjQk"]},
+수:{pl:"PLVcVykBcFZTSHSmmhRIAUWchydKEeSYCb",v:["VE7kzT7iV14","_vkkpo5DE_I","znShILlrPSI","Grgqb6IXmvk","JyAU9GVzP_w","q5zYZsAdq6Y","B8VDPxoP8rI","M8QhdnTcGEY","4KiXFCHj6V8","zU62rKFsmwY","zBlah-mA5fs","YGsP_C1u0AY","twrew3cABEU","y3vS3eUhpGM","57BBnTR6eAw","vYhjQcnS07M","vMMUMmpGET4","XspbC6B_8nQ","nZDnkJJW-PY","5M_2sju_BoQ","HlKp74UIdtk","uFQxkLIy14E","m95cLY_AOio","zU_e42oWO_E"]},
+삿:{pl:"PLVcVykBcFZTTdu2FA4QfWJBMQkiHiFALG",v:["5GP4IEFqLfU","zG-f_vvJlCk","0Fe3vDZZSgU","OyVVa74pnYE","SnawQF6ycOM","TYjvRQdeChQ","1SkjjQdjarY","xHKvHPILEWQ","PJsd6lYTCVE","PaAk3znzDa4","QkaY7qTva2M","rvGnKJMhjCY","mBzb5YVUuns","YSUA9xHR_Fk","Tvf99rjZNhc","kwHFpd92CGQ","BNDvcWXqqaY","kbemXlC71QI","_qfJTZZSAOM","Ck-xgGWjRHA","gdUvRhWmdzE"]},
+룻:{pl:"PLVcVykBcFZTRpECC_L_4wdTuy-pbsBU-0",v:["VTBW0otHDnw","VQ-ZhQAv7ZI","4eyZ9Rc3emA","X1Io1XJh-ZM"]},
+삼상:{pl:"PLVcVykBcFZTSHtn5oFSUYmgOWg5_CWVZR",v:["VDdL_ExRQ2I","iRpxpjck2GM","admLfiKCP-8","qldzVdXAPLk","gQTT3SPpFFw","rBjLB7UGJ9E","jHdC1PApCDo","IPJyBoYrGVg","tGPCwMjM9JQ","UT45XIOorzg","CcrFr82N9fk","3YoXlOF_3Uo","1eOv_b9TmrY","T3w11CKW4ZE","Rfgy7ybzGMQ","aRviS9UJ7DQ","qdsCk-BCkWc","BcjQyd7uSZY","qwoJXoqcXiY","cEp_A3eoI8I","lUQCKADxhPU","3zAA6ElbHmM","u3CenpXMgyw","P6UMHw2IJBA","Ds_o2hSYZC0","AbS7bVXA4fs","o8M8zGNn-W4","BVAwCqnmqu0","Kec2n29MwC4","vn6iRzI1BXU","MaUkfdRneVU"]},
+삼하:{pl:"PLVcVykBcFZTROLMklt8i1DcFrK2g0behB",v:["j1ogukDb-_o","MLpeALpIJNk","Ipxmcs6N98k","eVbxS163lqc","G8CBiKtMNqU","Va0R7kopYcA","UJ7KvvdLImY","yU01BpQrnDI","hqs_BAcauJ0","mkXZ_fy96dA","k47X6KuEE6A","6wR9LL8UROc","oEIBASOI0Lk","qKOKABgrA8o","sqqnd_peizE","MnUxcJRdU90","Fx5kgMnvXW8","hmPKH5OeWhc","WMuCfSUzbwE","LEYXUrbUDWA","Aj1pROFkTL0","r8tVvOM1Xew","YEWKVmCrSiw","-Xs-Lq6QS88"]},
+왕상:{pl:"PLVcVykBcFZTTEtSwRYC9X96LJBuiPYsLo",v:["7icWUjhTAGQ","ieSecUO29rE","_KffE6IX3mQ","17jePTdG6uQ","eqi5CXLwUYg","vatQMfp-vHc","fnzcFox-mLw","khTtVvfnYy4","cjkPmjjOaIw","tylvYjvxD-k","b6eQzw50-9o","GiwXeSVwUlA","9F7A7HiySeE","c2aux7gaUtc","2c8PvBCf0CI","5RspaxVWZ2w","Mac50rP4njY","pNZzoqpE_cQ","vHXj7aeeL-g","TunsSOrnDxk","kN-nbgQhnaU","ucj2IWdfWIE"]},
+왕하:{pl:"PLVcVykBcFZTSVzKybYDLyJZ--Uld5FsHu",v:["wty8-r7L3IY","rlyGepuuWLs","i1LsdirGuao","kwZ75dpx_XY","EepQvuR3Cnw","KIbsnYeE4RE","i_4SGSSmM80","M6GcFSf_Cdo","7yQJheL5FoQ","weHBXiscHpM","p3g0CFXh-EM","VrIJ20yYEMg","dSdcfCUnVS4","EAkB08M7gIk","NB5zCw86kOU","o8diGlTZDfQ","hxgq838u_2s","bhRGsnjUiNY","90VkG0zcX3o","Z1iIu-p20qc","IopwcrESRDk","o1WryZVjMEg","wdLzOecOYYQ","gKXxE8oxwi8","Dxlu649bEfU"]},
+대상:{pl:"PLVcVykBcFZTQbT9oetQb6F_trBfoaEGia",v:["zmWne1wlzos","zz5xVii5fsU","NSNUqTa657s","-oU51aJMnrc","t9c3pWOwrho","iddlKg1rlOQ","EmesX40tmuc","L3tdcEuLKfw","jgrC5kJNXGQ","AHyCXsmVCfs","7w7f8ZELb0M","e5TU-GR-dJM","1u92IvdYdos","zNAwjHIXTN4","rDClYvHTdrk","MTT6uLt4g9c","EVQ2sArB0-E","DtG_gVRyEgE","ZC1sZ6B6KRs","VrwbtPOBvuQ","GeS_nk9Ysec","DhRlH7TRo3Q","vu1SCKPxPm8","Kjdowz2HpbQ","9V22jJBM9cM","Oeq1-K5cHIo","JytDrSSSU6M","oFj0hD0O7YM","cu8qDaIjWaI"]},
+대하:{pl:"PLVcVykBcFZTT82yWIwm6c64XO_9E-3dvO",v:["FbrwKv68Qr0","-wjy1x6fohk","nsRaFewV-dk","QnPpRJ29DMg","aZcNQ9tWBWo","jKgZwzUPHxc","_8nM6tPyf9Q","_2Al4EGTWk8","Tp8ClHsAxes","jkVOlp-Babg","5ggn7xVuATA","erKMdYIS2nI","2iJCOS1wBTw","aSvshkamGrU","4qDG5to18t4","Cdwgfu0xWNI","zaQ_S39KChQ","IhTRDGDHasM","mVqNpTIOlcs","34MCYicVXuQ","aVUtTnOQtS8","sPYyU8cbc_w","YjtqH5Q-L9c","yTEwewj_C_g","jQ-PZrlMq88","5f9W6lxDtU4","aEfNbLbT53c","c94i0HaoXAc","Q6mQtd0EbAg","3ospT5Gk_-A","22spof7-VyQ","9rXtufyhyUs","NTcZAx3JMHI","1l40aWFoT_4","Ssrk1_edOro","R-XIG6x7w_4"]},
+스:{pl:"PLVcVykBcFZTREfSjashIE6-DUgpc4LQfe",v:["FZeVaPEC7u4","gNgeBI7Wn38","xYbFsavwLpU","WQ7GSiCx4lM","wm8mMPV43WA","fSPIZPfkraQ","1Px7akZeoTY","EcbYnowiOWY","u7bFwqHuHFg","JN2kY4wWa-Q"]},
+느:{pl:"PLVcVykBcFZTTWvwQkFGUNWvxN55yEchFQ",v:["BONsMPQ64WA","DDZH4xY8yYg","kX71kV8P1yc","dnSg9PfglzA","-mAsNHchpJU","g2DzCCnoN1c","Ofswip6Bca4","G1K_EZFzNzc","BAiC9vKHSW8","fu-NAONiseQ","7atkalUVfgA","3aUjxwqhclY","WEBBXlyD0TU"]},
+에:{pl:"PLVcVykBcFZTTYMuTZyUV53vN61-XIzNWm",v:["69ojsa7UZ-M","-RKL7yK7DDw","S2JMNz9AClQ","qHKfh-IEYZo","dAy0gXLDXgQ","y-v0GeEOHXM","8X2P9KKaULw","Lp15UiVHbJw","Dx3IwrWlr34","paCk6aHrg3A"]},
+욥:{pl:"PLVcVykBcFZTRA0-KsYJMv1UUXjJPOoROi",v:["phxdmt_ygVg","n2Wzyp5U44E","agmLNGmS5eQ","lc_gLnsEqJA","w8BGwbQuQtU","y1ZSQM87Ht8","Qsb727FQErM","yBT9GrJZ7ks","n3lOZddzQ08","FPTrNZ0-Dg0","4_rAgYwmbrM","xvXFCq8IqBI","HM2YFb4e98A","Zkz4XkTJ03s","Fw_QGfAmYV0","ytm5yHldSd8","bi0MAnrL6pY","3ILsWPswE7k","-Ocrm0EuyGI","YR_7OI8rfOs","xp2aIDru7yM","po-KCFIiO2Y","O5MeLc3Mn4Y","6OS4ABOb_Hw","zV_Vz9cbXvA","Y8nyYaYDto0","wezvmF30O0g","e8JCENFaBwg","k7L1fBT0FcE","XYaW_Jbhdao","m08jWkFuuEM","ClrLDMfcJIg","npFE2OWr_uk","y3taKrUkenU","q9MH9CBNeks","imyvkh0t0rQ","RsuTfmh0EfA","Hyy2Xgcc6ic","sPn8fJgghAE","gO_oMW4OImo","faVItm3MIDo","c6aBRB-vn5g"]},
+시:{pl:"PLVcVykBcFZTSMAKUao0L--CoeUe_nPoSd",v:["hB7Kef0goHQ","_i0UOyDp4nM","8bOZSudS5P4","tkIlWi995zg","woaCvzVBwKY","wJzHiW9LBv8","vj8pmXkWbQE","gWxI8CCLWxA","FE_wssD5iE0","xNFMuDFZciI","ygI9EHBVXw4","r3w-J6Q9rwY","IbVbVrqM3Zc","3JiShXAtt1Q","7MuBf9NfZu0","9unfwKMynXI","gg-VfxTwsr8","cI75A9yt1eE","wmgQtGquTSA","YwnSKQtSZmM","2ge8MQ65zS4","37k7G_zdgp0","wFT9ShnEMak","16m4d8Bc3u8","3rIStIpI6Ro","KdTDP5mKvOY","F4lcB9WY6TM","WIgwZXOWeSA","sYou-YFElVI","i68wx8gzLis","DG3W1CWrXjM","KicORQdjBE8","ZiyV_tefCAQ","PC-SaIKaCMg","CQKhEZAhZC4","KxWp9nkth1g","DvKBVhNOsaY","Wcvy2ss4Zvg","pg-1M7R3wH8","gy_ODvR0qmA","-DQS3QeriPo","f4xbEFw5nGQ","p43HxL4HHus","1wrsz2mfTH8","Q_xksqIVhdo","A9AZb00m4bg","lbhv_kgfChA","bX7vC7v-qio","CLaePlQfLRw","twYvghEZk34","vc0owf4pSLU","YbjWizTygn0","-sqPi0zsBgY","GH-LGabglcc","mXW8ZQ6EWVs","cLsEurkgKlY","jKxsTviJRf8","OFkyTQPZZog","roLQex6ucMY","1XCPENMFGR8","_lc-5sFNV2c","FH2K3dEkqJ8","ko_x7_pBfJQ","aj_QyaomnFg","ThsdXfmu7Pg","w04fLkCDIVI","zVLf-Kyv4gM","fvn6x83jMZ4","WQ33_03rJi8","1VZhhCpWRxY","40XG6PbD9QM","ZqJ3bgNInvI","ocA8vYdOF-Q","SYh4Bj2pUyQ","sCWH3KBSxq0","yNYySIXVMu4","M44fyfX2t8U","pzqt0Og-3iU","OpvAEyDKHLg","bL7Acmlv2zQ","aZRWHiKTfWY","XoQmke-cTgg","wxhQlwrdbJk","fbmqMHA7PNk","5SELw-lCzlk","UJ5JZB0SzM8","PFmxyywPPJI","iYCWeMHUhfg","jO587WiFWZA","9tnob6v9O_s","VbZrTKFTpVo","i34rQ4gXAlc","wvSsxO0pV7I","6t-CqRTF1WA","62faqIIKKIM","4O30i-2xNYA","cacK0iLEgMQ","U6hiCfzr7jw","abQndBB20E0","NlzuWDuRMyc","mXyFE7HrmGA","-ShCd85UXH4","pI-HxuBa5Z8","bOKQOgx0B0o","YAZ-KTJJu-k","N92rrylO2nk","11F_RWFwDBc","uuN00NCBqYw","ZBibIPEeST0","wz9xHzElnS4","HzouJhwLR8c","KEERWe_6pRY","HrboDZj_PmE","9XDQX8m2zcU","TD_UIJwKsbs","QhCPT_KyJ2U","GGJ5JDAEBH0","-tc9JbzjMCU","8GsQNOFglgo","R81Pj-X_aW0","Km9aIaZB-G4","eUDg4-b8P44","trZhPf1Eb2k","_5muayy7Odo","HQxm2ncIpkU","UCqEPCpZ5ho","BjGJTMU5eBM","GLImZlt5PEE","u5CYF2GMvCM","kbLFy-e1VuQ","1fTcpf6Czj4","hGHeucBWbuM","LTqhfbV2Lo0","-7NwoC0v-ck","f1iw2QxQANU","yUDiaqejx-8","E-mHx5iMNyc","qqjpKdFffjY","qzWdRB7uomY","Z9oaEzehxPU","9PnH3snwJ7c","n8AE_h16fYY","bxJZ98BfqIY","LReV-AuqasA","QsUJjN4rNUs","-NgZM6LaCmk","7B54upSMmPk","hJalK5jS1Ws","HvbQz48UNbY","LZj1T5gNeHY"]},
+잠:{pl:"PLVcVykBcFZTTIqnQiJYVaNKrYqttHID7F",v:["fxXb5ubK3N8","ff-2m6X0y7w","99TnAal46E0","ItLbaNuM_c0","2CYLB4g8sfI","1GO8Z55Smns","DxhkgIFXzkg","KHZMsuV-GNk","wYRZFlmv63c","RCexzbff_N8","mv37KOLRW94","gw7RGYJ3e5E","ppzxYySjD2M","aWweDA-7uac","N8zMGuUjSE0","khdQuf3ZmG8","aQGU9-nbFMk","fgT6EJm-2l8","UD7ELzI3Sn8","oX1nKv3hreU","wtio2sQlvZI","W6CJvvDEXuY","6rmNDGCpTXc","jFkd2_9lzW0","_3-Ejs5IS8s","gsIqfyMacAo","bN9xh1gj6Iw","HWY_2JFFBt8","nwoOgrTjkGA","hjg0-Q7Hv00","_ftnRDjFiRM"]},
+전:{pl:"PLVcVykBcFZTR4jlNiLUcgz8PgxUMlsOzg",v:["n2E5QtMETKU","9M0YsAvekoU","DwiuLW8p4ZA","AtPG6eLH0XE","u2ZawJOqbg4","2sP_zHHcId0","fP6hXLtIsio","WeHoSzAMfwk","NqFCYGoyd_M","bh71UUK2Nn8","xQpOUykrGPI","INQrNX1fjdE"]},
+아:{pl:"PLVcVykBcFZTQhBNLBdZmjXRGf-smdsqTs",v:["DE6JMw05hU8","RVD-gezCYdE","jSMP5NGnZwU","D1xbxAZl4eE","Vp9Gv6N9Xfg","yLB_iwf16oc","vVtbtZx66hs","KiB4hZWLReI"]},
+사:{pl:"PLVcVykBcFZTSVp4n5o6pUSOPEUN-ExIPP",v:["vMoiAGHjyZ8","YSqm1ebU9Pw","CX2R48Jj84U","NmQKfAt46Hg","1xA-fmJh-qc","OvD6XhE3CxI","nYJ169HZS2g","fHieKx5LAjA","Tblb_Dhb7Cc","L7KvtaiYMu8","VefSMfxmDwo","lMe8irdHvNY","MtU9U0mv0GA","-nGXr3hpcjQ","h4HtsVcoIuY","0jd8HVTri1s","Ztu11-rlldg","ezQbuMdpWic","Rdw_4780uzo","FlR_hvWL93M","_Ed9PHt9LyM","MNtCFGZHFJA","XU3M6yZ0afo","JV4-TeclB48","JV7Gw828MjI","6umPfIqn1aw","BJBszevMGVs","me4OwYCUD0w","IKzTswEGxKM","tRsX-QrKuSQ","Fsif3WYmj5c","U0AasoqlxCU","M7ZBudaLtQM","-qXTy22TyfM","3fxfTGNdG8s","IxxwhK8F1MY","qH2L8afO5Cg","BUC8KkyXxgM","bBf4GxIPtXg","bPWPKLl2VEw","zFRT---xHas","LZy1RLNJeX8","QVckXVuiqw4","0bKy4FW3BcM","5iBHGmdxoSk","fp_KNQ6s9w8","dd1Cq5PQ7xk","lzz9lZlZwxo","DowrtXjT-u8","nI3qCI10YPc","hxS9QZnuY4U","bOUV0G1jNrc","mI82AcUzjIA","BTMeidr5Ipg","Nj2ojYLABPQ","iC3y0XBJrMY","ekwiLE3dvl0","6TTyz1i70fY","Kp61zlZzHEQ","WjSjynE2biM","NldNhs4WF3o","8V0P_j6yL1w","AppTOFXpUo4","sg6Jjanjg7E","e2mCq1MORck","sSaJamLZdtw"]},
+렘:{pl:"PLVcVykBcFZTTLJbjVJrvWpri7t60QPK0U",v:["1gpYJ9LpgGA","X-_fMVUJSU4","nMMlv7SdHSY","ca1squaJCTE","GWfun3Dl9Xw","8YQ1ovfaC1c","I0K6i3HlfYY","Xi7vUf9ba28","628BeGjedUk","GZoTrs-Xmsw","s51J9kDxZXM","gW37s_0xcWI","KZWbqD2Tby0","ie0MrDUKpi0","z7V4grZf0FU","X9s-et0RuG0","lKHMbcIZ728","tulw0-o-N0k","iKPDwvh2xOo","-axOID4eaAI","l8pLgJTuk_0","fkQyGfz-f6A","IBM9cYnl4_s","thmtisxXFRk","Kb4HzfOyQAQ","qA7bP0xWK3I","1HrAr3AJGlM","QuJrzpmJxb4","6uHDoRSdaTE","hWeDw1wvAXA","NTczlr4eIVw","3aOGpFTndh4","t26uTS7fqfo","EZvv0ujtWuU","U1A5hr4HrEg","rTCT4cCyt30","eWmNmAgjhvc","uBbY06IJIVY","q2Nb6OVzvTU","2dH0pcLZW-A","WAr4nXsOnEA","cYK71JWOT-o","4O_fmM5U3jU","mIKKU6GFsZ0","MgYUmueOCBc","IRgP8QAex0Y","yJGVth4uKp0","2POX09YqUEI","l35Lul02t_Q","Vt3gZsPzW-I","ecKwlRms9ic","GdYdqZQ-SFU"]},
+애:{pl:"PLVcVykBcFZTQfLj8vDrOXZW-UZdo8EwU6",v:["429CFGF_FH4","gf9IxzHf-lQ","yVSZBhVpgQ4","ELTmViOE6FQ","GW9GhSKXYUA"]},
+겔:{pl:"PLVcVykBcFZTQWE6T09ooK65mj0KLwrDLx",v:["2ItpL1LBqec","RvL_6xkqY7U","vN16FAWpZmA","9MJWV0EhtGY","zNcQdCdPlFw","0kY5clQoXMs","CJrD9H8tVc0","zUwLWkEGcBw","QlXxuRS0D-k","y9b7dpQdx5o","EEWWao-3UTY","-ql2JZzlv2g","FV9bxcLoEUk","i4lZmPDlCC8","aDEMu1Z3ha4","tRUThSqmAdI","XNU24B9pbLs","kA_wqswsvME","eUL93hZanH0","Fvx26dlmkE4","vwD6FeG0bjE","5bQvt921OC0","TuDUQ2IJk_A","6TCYfQqWSSw","JCIyu3YwJ0g","CZsK2PQo9_Y","kFDKQt8ckjQ","UQheokL2gwM","fSjtTyOd1jM","vYS6VsDnwyc","tQGbH-dn_24","cnfw_3WfPd4","ZisM8TuyPl4","VVJJ5FaHyc8","Ww7Co2r-B3s","PZllDtmjm08","We9eybrITvY","JflQheiMitM","cfucil-kO5c","tCrPAIe6Iw8","ti-9JUZRSVc","DBS17-kyCY8","GC57WJ3IdsA","U1fg9D4Q03Y","n6okqcE-PsM","lrCipfopmH4","ZMSIOmBGgKM","AQ6zSyOku6E"]},
+단:{pl:"PLVcVykBcFZTS6_DX7DmwBucUJHGgPRYxV",v:["xAyl7Q-jvjo","JFX3hBbN8xw","XO0OfFOiOHI","TbIdXW_mBmc","cRWO3QDNtw4","3Fjq64ta7_U","WNqMT5fvpAg","ZipbdHeuxHQ","zYZSvlo-X6w","5r9KKugtuDs","_dZlP9a1XOM","j-Xw_wJTc40"]},
+호:{pl:"PLVcVykBcFZTTHXs3GDofQ8QZsRioY-3s5",v:["NpU1abCI-Bw","DQ2VaPEFTD8","_r-OUMlcK9g","L2qCmKMqEk4","YvOscqZz-8o","EzXMF5vbkCw","uq_M2n79jag","dsCx2CytHMk","G0g08ojeSZM","5dG9mLNpOHk","brubrnFQiVM","8RQF134Rggg","RzCfOT8fBE4","0ZXMl2FFdBg"]},
+욜:{pl:"PLVcVykBcFZTRWIFFGVwBHPV0NOFUBI1WO",v:["flAALXKYGGA","CP-dXhuu1xE","k_8mqgGdTb8"]},
+암:{pl:"PLVcVykBcFZTRjov5IGS0ple0G-bxutvXC",v:["lM1IVryCuQ4","JEO9GEXtn38","kSNuNx_xXpc","e5b1NmD7Tk4","fAUsj2OgRVA","uF0J0ri9dsc","RfEeqkcuMhc","9C3W-sq5EpI","diA5_Y8Y65A"]},
+옵:{pl:"PLVcVykBcFZTQ_RLKlpPc-XQXUHPQ493eY",v:["WSeZjGve-Ko"]},
+욘:{pl:"PLVcVykBcFZTTQdeXVPDHEPlEu5Mu9hyFw",v:["d1pQYjRu4iE","irgZzKAhdCE","nFVLN9Mxglg","SjaI5uI_x84"]},
+미:{pl:"PLVcVykBcFZTQTPdd5btcUg2HRw7ppOlO0",v:["XWy_scfRqcY","li7pKLrBsQg","KnBSoABBIrY","pEp5EfRkb5g","dwmKoTcHsNM","2pe6lFWktr0","3jeP2PmALpA"]},
+나:{pl:"PLVcVykBcFZTRrBQXsuMjCdgb6Q8DjF00t",v:["VENBFClM_ko","iwgvPiTrXbA","2Qb_YW-k1jI"]},
+합:{pl:"PLVcVykBcFZTQXQWFlD59OACCrmuP1jR0A",v:["4Ix28M01878","xo7d32G-Iak","gXWIGQxj2KE"]},
+습:{pl:"PLVcVykBcFZTSUk67CGY_ZlReo_hWIs40H",v:["JSwsljetEm0","OuDL7UDW1v8","I8tlLu0wODQ"]},
+학:{pl:"PLVcVykBcFZTRmuTLLBThKeVRuJf0RYi6s",v:["LC3ou0HQJH4","jRBHy8S_ybY"]},
+슥:{pl:"PLVcVykBcFZTStJflQZv0CMV1r-_OhR0vH",v:["GQRYEwb2bx8","AF3XEYUN1NI","-LAOe3NxAy0","n-XqfAX5Mwk","T3Kmn2jOZ5Q","wCYXxaMsCWo","hK6CNFrzdtM","LrfZKfoDJBs","P5ZGPy9QS2o","OPzznVNwRcM","Y4UQeBEyY3Y","N9WIUO8Ng5U","jZf33oY5UfA","eMkq0hcBg6U"]},
+말:{pl:"PLVcVykBcFZTSWvpniDlQqIilSO8KVHNQm",v:["sTkIfW8MRDw","frp11St-J3g","rPa_y6g3eQk","mXcGhvf1zSw"]},
+마:{pl:"PLVcVykBcFZTTKkSEcwyx7AKkEtOrA0YaB",v:["CmmVzwG3bic","h5RBRkQbSQo","dPHsm2_rUEY","1lKrnqkAAeY","QgGOC_W6WRo","bMwwjSokfr0","SugJKq_LHQs","LwLMWksLqfE","JJgNwudoD5k","3QW8J1S97Nw","DK963duT94o","kczX0eppR7Q","WcmDNkLzgUI","JXHoOtOjpUs","PmxekgKgjCk","lv3s-Uli1l8","6GasrpJwq38","7DQE3l5sMes","DETh47iJjtk","MGWWDSTV1bE","mfUWsehWNi8","r0WnyTDAjVk","G2Vq2e5rWvo","ruykElLf8hk","E1BU9aapfeo","Pl1mDikB6-Y","fdxVZmkbpRU","OyWFDDUFhDc"]},
+막:{pl:"PLVcVykBcFZTSnm06gj6p757p3UgKo56yf",v:["kquXiUr87gQ","twuP2i1uiRA","_7w6OCLLFMY","LGe8_qe8nFQ","vC9DF4HiXHY","I4OnD72Ykh4","0nksvkJP8DY","DZmwhXXhliA","hRwWiwPtp2o","AKm8XZOTGD8","lpl6DDCxKjg","RT9ChQkui4w","HoKx0Lju504","t3ejClOtRdA","SGRNfSuntys","JUqVkZ5eDLQ"]},
+눅:{pl:"PLVcVykBcFZTRCw83sb7OksBPbBcGrdm3T",v:["y3UP9eKgGkk","gAEEEQpoclI","5VTY5GZttQ0","mwcKxl_GiLc","zawFeDeYyrA","xh-POEn51Bs","ULLXXVyamME","TaaNf3SQA5A","acmK109NEsM","rwqYyVDHOJ4","52KOnD0C070","H_uOK66bdo4","QIw7V2T9RRg","qE9lTNAIh50","CXf8DoEESjA","JkBQiVF5FMg","xJKx1RecT9E","7qflxU6WmTY","ktVduPeiK_Q","foHfkOwRwF4","pc9QmAoRQ-c","YBdMfB6FBBw","HgHo39680iM","YH7oHo7oHCw"]},
+요:{pl:"PLVcVykBcFZTSlBgLZ2Pk3MLBJa1T5tDrM",v:["M0v2ZjwvfUs","Zwt5Lb4K4BM","r-7ygcOa4AQ","U5Vlt_vEHNI","plhpkVRIY50","U8xYkP8c3VE","Y3jaWKT4X3Y","Q7KpYJHEzG0","PlsMjuHUdPg","x46nac4RA_M","X2tjl1p08Vs","oPA8jccL2pk","6m4837AYwj8","ErXP_agzRcY","vi5y7wM33x4","5FDnDOjagYU","D_A7NeLvEy8","uqzWzB5KBdk","b6XjmtYDxy8","5km34qBYWws","leUATdZs0jg"]},
+행:{pl:"PLVcVykBcFZTSuT01_zJLoAWPW6N6PTfbn",v:["0VrTYIroxoc","bG5HHGyzF74","0Is4NIpd_Do","BlB_ahQlV2E","KUGt398Z4-c","fskQJLMMzqA","owA3XcUQhNE","SDpbR4KU7wM","GkYbKhTGgzY","KBTPPHv51BE","u4VmAgtzecA","5ZdCbwQ89d4","Im1BPL0kRuo","_bL20ul-vaM","DTVo6lYOvdc","gCPpwGzeWjM","s3R_YAac5bQ","s0qhl8_dN9s","7MCZALaIqhQ","SDsnUDtAEgU","MYx06H2oU6w","xvyQAf56g7A","aK9FHDgH6A8","5DUqA4z6Do8","JtVydD6Jusk","N2azKAGgUts","KLD4VqK8Jmk","uC_ifpJ4sBo"]},
+롬:{pl:"PLVcVykBcFZTQvyup7dWM56QJ8FkyML8n6",v:["2yLN3rjUKLY","3Il-eu4Za1s","h-1spol2Boc","gx-vxTrCixs","P-5KgP65s2I","tSAnBDAxCUY","TmANi70XuwI","K0rmXyt2YWs","ieODt4EQtrI","L0ZlEdpZc_w","DQlRNQ5EXXE","fy_hyRiLyOA","OobUa7PKUn8","SOwQ7cezHOM","aK_nlaFcmo4","TRdvcdm_NrE"]},
+고전:{pl:"PLVcVykBcFZTSdawXsLIuqj8yR9M1lz6LK",v:["0bZxeOStxoE","uNFIgy0Gxl0","K4aOBNU_EzA","PM1Oi3E-pQ8","pgLihUTNX-Q","sbAmDKg6q5g","EvY4hxU51-k","EfvVnFfEmf4","w2zDPB5594U","n10WHqRRmxE","UJyLPCTFKKo","MBLeW93n8QY","dpRKDPkEYd8","H_4iVAJLE8w","h2sYrW3Fcq8","624r3OyxKEc"]},
+고후:{pl:"PLVcVykBcFZTRJ6wi-a5zpQC42Yql5mj6Q",v:["4rLShkAHkVA","lYDJ-tRXPXI","Plc9UlDZI8o","nxTmAGerTzE","CvW9aJwyiB0","kBQhVV3bCKg","K3WAHHfFajw","JxTp2jdoQAc","thXPvWPGAxQ","IYo2FOhZptw","Qt1icKjPZrM","08EQJ61iPrU","Ai-9hsqaBdM"]},
+갈:{pl:"PLVcVykBcFZTSrcFTYNouOB-1m_SAdo4Qw",v:["JhaidUXm6CQ","cdZS0j7yUKQ","fNZpfk24WP0","i5B0DazAWnw","qiq6-kVgP-M","aKemWUDW0cI"]},
+엡:{pl:"PLVcVykBcFZTTeyVgCwDZi6tCbYQVgvR7j",v:["lEJJ2hidinM","q-t2MDkViOE","uYEtdBGeQ30","9beO6ysOyLs","1NEXsGnN4r0","8LkLeFQgc28"]},
+빌:{pl:"PLVcVykBcFZTQEiaROjszOLq9h26VSmLBh",v:["yZyKTQDIXXA","SsluLKLtBWc","lFdN9azxeAg","OcseoiR0Liw"]},
+골:{pl:"PLVcVykBcFZTRjJ9_N6hXXMvDFh2yGotFB",v:["XDWjgfkgupM","zjvB8wrwXTk","nE4muSsG-dY","qMno7cQtbBc"]},
+살전:{pl:"PLVcVykBcFZTTFDN3tBR8gtun08Win85dl",v:["cL54oddF1E4","EqGIBbV_Fbw","0YB-4FH5TJ8","_db9DlH2LgE","g0LbCUtjTdE"]},
+살후:{pl:"PLVcVykBcFZTTeztH9fdjw7_CG8HfRsHeR",v:["-YazXTVVueg","kw7gJShsExA","zTxJNSTMxvI"]},
+딤전:{pl:"PLVcVykBcFZTToibazDwFnXaDG6qblPpQB",v:["wkE4Vv7qUwE","OGEOw3Racrw","XnFlKPQ4_DQ","xH00s1j9xIQ","xLk5W0Gg3lk","zWTkxS5JM1Y"]},
+딤후:{pl:"PLVcVykBcFZTRybZSmxYYn7gIhXqW6eler",v:["Fbh6OIYvIeU","B52hbQAnbBE","By7PKOK8BbU","1yMpI2juuCM"]},
+딛:{pl:"PLVcVykBcFZTRZSDMKB8FnBm3mPOQfkuIK",v:["sP8HFbQo1r8","V8eDH2jh0Wc","x6cBbfuOcLw"]},
+몬:{pl:"PLVcVykBcFZTQhNBiB65oyHHR2X6U9Q-wT",v:["bzC8xE0Hxl4"]},
+히:{pl:"PLVcVykBcFZTSQLsKzG0c9f2tf9kAaGK4r",v:["OxOHzbGxRHg","cUK7CoKLneE","53BAFHvavA8","Kigd5a4Q3Ao","V05JL3-6TE8","UatY1HOkTtU","R4kWzi9eWes","eJKZfGzWAN0","-1DWl7XygJ8","YOYQGzR7Y1Q","U8ydoIwGe5E","HrrwM_DCSF4","Ibt7V1CY5EA"]},
+약:{pl:"PLVcVykBcFZTRGwOvhGfcsOOAJIxOhSc3-",v:["A-BATKSU7s0","3zxCtM9Oit4","YwwjhHzt58c","2s3Cu1bch6c","fKoyJsEqRyg"]},
+벧전:{pl:"PLVcVykBcFZTTpVnetPuyFEAXTKAjx_gBH",v:["SEienOykp6s","sWXpD5zwpi8","qUbFb_7379k","q8vkwHe4sx8","ZaEXFwE6wXA"]},
+벧후:{pl:"PLVcVykBcFZTSnhyUFaSe6XkFz4VP0K-T3",v:["TGSeABstPDc","D8OSN35Ydao","dTgvR5b0V_0"]},
+요일:{pl:"PLVcVykBcFZTT0tQSy_ml2Y8CqhzFShEfV",v:["b00TLEs_FL0","aiVt-CK8c7U","OlFzOLgP2H4","w0_hmmUDqvw","YnWhKCCYPlM"]},
+요이:{pl:"PLVcVykBcFZTSmWxZBTGRKoRpQ40cWp_lk",v:["u3YFVskNn18"]},
+요삼:{pl:"PLVcVykBcFZTQ9WwoDXujmA8UXNN2gknGZ",v:["5_2g_BRK-XQ"]},
+유:{pl:"PLVcVykBcFZTR8onXJIE7rO5r998TOJ09X",v:["Fa9MPV3jVHI"]},
+계:{pl:"PLVcVykBcFZTRBVoySW3q_mb4MLyEQVcNx",v:["6wyEJynIaEc","qMw64_ZA0jc","l_xcKoY7UgQ","5wevXcEdfFk","dYxbpuEM5xk","SdIBg6d1EQ4","W3DxzvLYp_0","8yB_LE6uOsc","jbZRIdprslw","fx1BtwZh2QY","aG2gV6wC2Ks","v_4U-M2g2Qs","iT8lnmJNPLQ","4QOcc5aDAaY","8j3y75480Bs","PEzASNgNYN8","ArikcH5gR_8","83hxcHA3G6M","k9i_4JbLwF4","MH7qt5uDb7Y","hZCFsY9ocVM","mKZOkOYLlDU"]}
+};
+const DB_CH="https://www.youtube.com/channel/UCISl2wEDnzYeg-k_kElfN4Q";
+const DB_CODE={};for(const k in BOOKS)DB_CODE[BOOKS[k]]=k;
+let dbOpen=true,dbUrl="";
+function dbSet(){
+  const m=vwPages[vwI]&&String(vwPages[vwI].u||"").match(/book=([a-z0-9]+).*?chap=(\d+)/);
+  const bk=m&&DB_CODE[m[1]], ch=m?+m[2]:0, d=bk&&DB[bk], vid=d&&d.v[ch-1];
+  if(vid){
+    const label=FULL[bk]+" "+ch+(bk==="시"?"편":"장");
+    dbUrl="https://www.youtube-nocookie.com/embed/"+vid+"?list="+d.pl+"&rel=0";
+    VW("dbNow").textContent=label;
+    VW("dbExt").href=VW("vwListen").href="https://www.youtube.com/watch?v="+vid+"&list="+d.pl;
+    VW("dbExt").textContent="새 창 ↗";
+    VW("dbFrame").title="드라마 바이블 · "+label;
+  }else{
+    const q=bk&&m?FULL[bk]+" "+m[2]+(bk==="시"?"편":"장"):"";
+    dbUrl="";VW("dbNow").textContent=q;
+    VW("dbExt").href=VW("vwListen").href=DB_CH+"/search?query="+encodeURIComponent(q||"드라마바이블");
+    VW("dbExt").textContent="공식 채널에서 찾기 ↗";
+  }
+  if(dbUrl&&dbOpen){
+    VW("dbPlayer").hidden=false;
+    if(VW("dbFrame").dataset.url!==dbUrl){VW("dbFrame").dataset.url=dbUrl;VW("dbFrame").src=dbUrl;}
+  }else{
+    VW("dbPlayer").hidden=true;
+    VW("dbFrame").src="about:blank";VW("dbFrame").dataset.url="";
+  }
+  VW("dbToggle").setAttribute("aria-expanded",dbOpen?"true":"false");
+}
+VW("dbToggle").onclick=()=>{
+  dbOpen=!dbOpen;
+  VW("dbToggle").setAttribute("aria-expanded",dbOpen?"true":"false");
+  if(dbOpen&&dbUrl){
+    VW("dbPlayer").hidden=false;
+    VW("dbFrame").dataset.url=dbUrl;VW("dbFrame").src=dbUrl;
+  }else{
+    VW("dbPlayer").hidden=true;
+    VW("dbFrame").src="about:blank";VW("dbFrame").dataset.url="";
+  }
+};
 function listenUrl(r,k){
   const m=r.t.match(BK_RE);if(!m)return "";
   let book,chap;
@@ -1753,6 +1886,7 @@ function vwSetMode(){
   const p=vwPages[vwI];
   VW("vwFrame").src=p.eu||p.u;VW("vwExt").href=p.u;
   VW("vwListen").href=listenUrl(vwRef,vwK);
+  dbSet();
 }
 function vwOpen(r,k,fromReader){
   vwRef=r;vwFromReader=!!fromReader;vwK=k||0;
@@ -1766,7 +1900,7 @@ function vwOpen(r,k,fromReader){
   VW("vwDone").textContent=st.done[r.id]?"✓ 읽음":"다 읽음";
   VW("viewer").hidden=false;document.body.classList.add("reading");vwSetMode();
 }
-function vwClose(){VW("viewer").hidden=true;VW("vwFrame").src="about:blank";if(RD("reader").hidden)document.body.classList.remove("reading");refresh();}
+function vwClose(){VW("viewer").hidden=true;VW("vwFrame").src="about:blank";VW("dbFrame").src="about:blank";VW("dbFrame").dataset.url="";if(RD("reader").hidden)document.body.classList.remove("reading");refresh();}
 VW("vwClose").onclick=vwClose;
 
 VW("vwDone").onclick=()=>{
